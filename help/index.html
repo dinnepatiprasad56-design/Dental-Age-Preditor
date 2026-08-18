@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Help Center — DENTALAGE-PT</title>
+  <link rel="stylesheet" href="../styles/globals.css">
+  <style>
+    .help-grid { display:grid; grid-template-columns:1fr 320px; gap:24px; }
+    @media (max-width:960px) { .help-grid { grid-template-columns:1fr; } }
+    .card-help { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; margin-bottom:20px; }
+  </style>
+</head>
+<body class="page-enter">
+<div class="app-shell">
+  <div class="main-layout" id="mainLayout" style="margin-left:var(--sidebar-w)">
+    <div class="page-content">
+
+      <div class="slide-up" style="margin-bottom:28px">
+        <h1 class="text-h1" style="margin-bottom:6px">Help & Knowledge Base</h1>
+        <p class="text-sec">Documentation and clinical guidelines for DENTALAGE-PT.</p>
+      </div>
+
+      <div class="help-grid">
+        <div>
+          <div class="card-help slide-up-d1">
+            <h2 class="text-h3" style="color:var(--teal);margin-bottom:12px">Demirjian Method Overview</h2>
+            <p class="text-body text-sec">The Demirjian method evaluates 7 mandibular teeth (from central incisor to second molar) across 8 developmental stages (A through H).</p>
+          </div>
+        </div>
+
+        <div class="slide-up-d2">
+          <div class="card" style="padding:20px">
+            <div style="font-weight:700;margin-bottom:12px">Quick Links</div>
+            <a href="/upload" style="display:block;margin-bottom:8px;color:var(--teal)">Start New Upload →</a>
+            <a href="/privacy" style="display:block;color:var(--teal)">Privacy & Data Safety →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script src="../js/layout.js"></script>
+<script>
+  loadLayout('help');
+</script>
+</body>
+</html>

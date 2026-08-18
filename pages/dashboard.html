@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Dashboard — DENTALAGE-PT</title>
+  <link rel="stylesheet" href="../styles/globals.css">
+  <style>
+    .dash-hero {
+      background: linear-gradient(135deg, rgba(212,175,55,0.15) 0%, rgba(14,20,18,0.85) 60%, rgba(5,5,5,0.95) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: var(--radius-xl);
+      padding: 36px 40px;
+      margin-bottom: 28px;
+      position: relative; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 30px rgba(212,175,55,0.1);
+      display: flex; justify-content: space-between; align-items: center; gap: 24px;
+    }
+    @media (max-width: 960px) {
+      .dash-hero { flex-direction: column; text-align: center; justify-content: center; }
+    }
+    .dash-hero-glow {
+      position: absolute; right: -60px; top: -60px;
+      width: 320px; height: 320px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,175,55,0.2) 0%, transparent 70%);
+      pointer-events: none; filter: blur(40px);
+    }
+    .dash-hero-scan-visual {
+      width: 220px; height: 130px;
+      background: #050505; border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      position: relative; overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+    .dash-laser-line {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      box-shadow: 0 0 12px var(--teal);
+      animation: scanLine 2.2s ease-in-out infinite;
+      z-index: 10;
+    }
+
+    /* Provider Profile Banner Strip */
+    .doctor-profile-strip {
+      background: rgba(18, 24, 22, 0.7);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: var(--radius-lg);
+      padding: 16px 24px;
+      margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    }
+    .doc-info-group { display: flex; align-items: center; gap: 14px; }
+    .doc-avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; font-weight: 800; color: #050505;
+      box-shadow: 0 0 16px rgba(212,175,55,0.3);
+    }
+
+    /* Live Stats Row */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 500px) { .stats-grid { grid-template-columns: 1fr; } }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px;
+      display: flex; align-items: center; gap: 16px;
+      transition: var(--trans);
+    }
+    .stat-card:hover { transform: translateY(-3px); border-color: rgba(212,175,55,0.4); box-shadow: var(--shadow-teal); }
+    .stat-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: var(--teal-glow-sm); border: 1px solid rgba(212,175,55,0.2);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--teal); flex-shrink: 0;
+    }
+
+    /* Quick Actions */
+    .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    @media (max-width: 900px) { .quick-actions { grid-template-columns: repeat(2,1fr); } }
+    .quick-action {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px;
+      cursor: pointer; transition: var(--trans); display: flex; flex-direction: column; gap: 12px;
+      text-decoration: none; color: var(--text-prim);
+    }
+    .quick-action:hover { transform: translateY(-4px); border-color: var(--teal); box-shadow: var(--shadow-teal); }
+    .qa-icon {
+      width: 44px; height: 44px; background: var(--teal-glow-sm);
+      border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;
+      color: var(--teal);
+    }
+    .scans-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+    @media (max-width: 960px) { .scans-grid { grid-template-columns: 1fr; } }
+    .scan-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px; background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--radius-md); transition: var(--trans); cursor: pointer;
+    }
+    .scan-item:hover { border-color: var(--teal); transform: translateX(4px); }
+    .scan-img-ph {
+      width: 48px; height: 48px; background: var(--card); border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="page-enter">
+<div class="app-shell">
+  <div class="main-layout" id="mainLayout" style="margin-left:var(--sidebar-w)">
+    <div class="page-content">
+
+      <!-- Doctor Profile Strip (Fetched from DB / Auth) -->
+      <div class="doctor-profile-strip slide-up">
+        <div class="doc-info-group">
+          <div class="doc-avatar" id="dashAvatar">DR</div>
+          <div>
+            <div style="font-size:1.0625rem;font-weight:800;color:var(--text-prim)" id="dashDocName">Dr. Provider</div>
+            <div style="font-size:0.75rem;color:var(--teal);font-weight:600" id="dashDocRole">Dental Specialist</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <div>
+            <div style="font-size:0.6875rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">Clinical Institution</div>
+            <div style="font-size:0.8125rem;font-weight:700;color:var(--text-prim)" id="dashClinic">Apex Dental Care Center</div>
+          </div>
+          <div class="badge badge-teal">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)"></span>
+            Verified Provider ✓
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Banner -->
+      <div class="dash-hero slide-up-d1">
+        <div class="dash-hero-glow"></div>
+        <div style="max-width:540px;position:relative;z-index:2">
+          <div class="badge badge-teal" style="margin-bottom:12px">Demirjian AI Method v4.0</div>
+          <h1 class="text-h1" style="margin-bottom:8px">Clinical Age Analysis</h1>
+          <p class="text-sec" style="margin-bottom:22px;font-size:0.9375rem;line-height:1.6">Upload OPG X-ray images for automated, multi-layered biomarker detection and accurate dental age estimation.</p>
+          <div style="display:flex;gap:14px;flex-wrap:wrap">
+            <a href="/pages/upload.html" class="btn btn-primary btn-lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload OPG Scan
+            </a>
+            <a href="/pages/history.html" class="btn btn-outline btn-lg">View Analytics →</a>
+          </div>
+        </div>
+        <!-- Live HUD Jaw Scan Card Visual -->
+        <div class="dash-hero-scan-visual hide-mobile">
+          <div class="dash-laser-line"></div>
+          <img src="../ChatGPT Image Aug 7, 2026, 10_47_38 PM.png" alt="3D Teeth Jaw" style="width:100%;height:100%;object-fit:cover;opacity:0.85">
+        </div>
+      </div>
+
+      <!-- Live Stats Row -->
+      <div class="stats-grid slide-up-d2">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div>
+            <div style="font-size:1.375rem;font-weight:800;color:var(--text-prim)" id="statTotalScans">3</div>
+            <div class="text-xs text-muted">Total Scans</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div>
+            <div style="font-size:1.375rem;font-weight:800;color:var(--green)" id="statAvgConf">95.0%</div>
+            <div class="text-xs text-muted">Avg Confidence</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </div>
+          <div>
+            <div style="font-size:1.375rem;font-weight:800;color:var(--teal)" id="statPatients">3</div>
+            <div class="text-xs text-muted">Patient Profiles</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <div style="font-size:1.375rem;font-weight:800;color:var(--blue)" id="statAiSpeed">0.38s</div>
+            <div class="text-xs text-muted">AI Speed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions slide-up-d2">
+        <a href="/pages/upload.html" class="quick-action">
+          <div class="qa-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          <div>
+            <div style="font-weight:700;font-size:0.9375rem">New Analysis</div>
+            <div class="text-xs text-muted" style="margin-top:2px">Upload OPG image</div>
+          </div>
+        </a>
+        <a href="/pages/history.html" class="quick-action">
+          <div class="qa-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div>
+            <div style="font-weight:700;font-size:0.9375rem">Scan History</div>
+            <div class="text-xs text-muted" style="margin-top:2px">Review past cases</div>
+          </div>
+        </a>
+        <a href="/analysis-detail/" class="quick-action">
+          <div class="qa-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div>
+            <div style="font-weight:700;font-size:0.9375rem">Sample Report</div>
+            <div class="text-xs text-muted" style="margin-top:2px">Explore AI format</div>
+          </div>
+        </a>
+        <a href="/pages/profile.html" class="quick-action">
+          <div class="qa-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+          <div>
+            <div style="font-weight:700;font-size:0.9375rem">My Profile</div>
+            <div class="text-xs text-muted" style="margin-top:2px">Account settings</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Main Grid -->
+      <div class="scans-grid slide-up-d3">
+        <!-- Recent Scans -->
+        <div class="card" style="padding:24px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+            <div>
+              <div style="font-size:1.0625rem;font-weight:700;color:var(--text-prim)">Recent Diagnostics</div>
+              <div class="text-xs text-sec" style="margin-top:2px">Latest AI panoramic evaluations</div>
+            </div>
+            <a href="/pages/history.html" class="btn btn-ghost btn-sm">View All →</a>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px" id="recentScansList">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- System Stats / AI Status -->
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <!-- Engine status -->
+          <div class="card" style="padding:20px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+              <div style="width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)"></div>
+              <span style="font-size:0.875rem;font-weight:700">AI Engine Status</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;font-size:0.8125rem">
+                <span class="text-sec">Method</span><span class="font-bold text-teal">Demirjian (7-Tooth)</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.8125rem">
+                <span class="text-sec">OPG Validation</span><span class="font-bold text-green">5-Layer Active</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.8125rem">
+                <span class="text-sec">Confidence Avg</span><span class="font-bold">96.4%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.8125rem">
+                <span class="text-sec">HIPAA Compliance</span><span class="font-bold text-blue">AES-256 Encrypted</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clinical Tip -->
+          <div style="background:var(--teal-glow-sm);border:1px solid rgba(212,175,55,0.2);border-radius:var(--radius-lg);padding:20px">
+            <div style="font-size:0.875rem;font-weight:700;color:var(--teal);margin-bottom:6px">💡 Clinical Tip</div>
+            <p style="font-size:0.8125rem;color:var(--text-sec);line-height:1.6">Ensure OPG X-rays have clear mandibular boundaries for optimal root apex identification and highest confidence scores.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script src="../js/layout.js"></script>
+<script>
+  loadLayout('dashboard');
+
+  // Populate Provider Identity Details from DB / Session
+  const user = auth.get();
+  if (user) {
+    const rawName = user.full_name || user.fullName || 'Provider';
+    const docName = rawName.toLowerCase().startsWith('dr') ? rawName : `Dr. ${rawName}`;
+    document.getElementById('dashDocName').textContent = docName;
+    
+    const avatarEl = document.getElementById('dashAvatar');
+    if (user.avatar) {
+      avatarEl.style.padding = '0';
+      avatarEl.style.overflow = 'hidden';
+      avatarEl.innerHTML = `<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    } else {
+      avatarEl.textContent = initials(rawName);
+    }
+    
+    if (user.role) document.getElementById('dashDocRole').textContent = user.role;
+    if (user.clinic) document.getElementById('dashClinic').textContent = user.clinic;
+  }
+
+  // Real-Time Stats & Scans from DB Store
+  if (typeof dbStore !== 'undefined') {
+    const stats = dbStore.getStats();
+    document.getElementById('statTotalScans').textContent = stats.totalScans;
+    document.getElementById('statAvgConf').textContent = stats.avgConfidence;
+    document.getElementById('statPatients').textContent = stats.patientProfiles;
+    document.getElementById('statAiSpeed').textContent = stats.aiSpeed;
+
+    const scans = dbStore.getScans();
+    const list = document.getElementById('recentScansList');
+    if (list && scans.length > 0) {
+      list.innerHTML = '';
+      scans.slice(0, 4).forEach(s => {
+        list.innerHTML += `
+        <div class="scan-item" onclick="window.location.href='/pages/results.html'">
+          <div style="display:flex;gap:14px;align-items:center">
+            <div class="scan-img-ph">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M12 2C7 2 3 6 3 11c0 3 1.5 5.5 3.5 7.5S9 21 12 22c3-1 5.5-3 7.5-5.5S21 14 21 11c0-5-4-9-9-9z"/></svg>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:0.875rem;color:var(--text-prim)">${s.patientName || ('Patient ' + s.id)}</div>
+              <div class="text-xs text-muted" style="margin-top:2px">${s.date} • ${s.status}</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;font-size:0.9375rem;color:var(--teal)">Est. ${s.age} yrs</div>
+            <div class="text-xs text-sec" style="margin-top:2px">${s.stage} (${s.confidence || 95}%)</div>
+          </div>
+        </div>`;
+      });
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Created — DENTALAGE-PT</title>
+  <meta name="description" content="Your DENTALAGE-PT clinical provider account has been successfully created.">
+  <link rel="stylesheet" href="../styles/globals.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      position: relative;
+      overflow-x: hidden;
+      background: #050505;
+    }
+
+    /* Ambient Background Mesh & Glow Orbs */
+    .bg-mesh {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(212,175,55,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,175,55,0.05) 1px, transparent 1px);
+      background-size: 50px 50px;
+      mask-image: radial-gradient(circle at 50% 45%, black 40%, transparent 90%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, black 40%, transparent 90%);
+    }
+
+    .orb {
+      position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; filter: blur(100px);
+    }
+    .orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, rgba(212,175,55,0.2) 0%, transparent 70%); top: -120px; left: 50%; transform: translateX(-50%); }
+    .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%); bottom: -120px; right: 10%; }
+
+    #confettiCanvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    }
+
+    .success-card-wrap {
+      width: 100%;
+      max-width: 580px;
+      position: relative; z-index: 10;
+      margin: auto;
+    }
+
+    /* Glassmorphism Card */
+    .success-card {
+      background: rgba(14, 18, 17, 0.75);
+      backdrop-filter: blur(32px) saturate(180%);
+      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 36px;
+      padding: 48px 40px;
+      text-align: center;
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.85),
+        0 0 50px rgba(212, 175, 55, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+
+    /* Multi-Ring Pulsing Success Icon */
+    .halo-wrap {
+      position: relative;
+      width: 130px; height: 130px;
+      margin: 0 auto 28px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .halo-pulse-1 {
+      position: absolute; inset: -14px; border-radius: 50%;
+      border: 2px solid rgba(212,175,55,0.3);
+      animation: pulseExpand 2.4s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+    }
+
+    .halo-pulse-2 {
+      position: absolute; inset: -28px; border-radius: 50%;
+      border: 1px dashed rgba(212,175,55,0.2);
+      animation: spinSlow 20s linear infinite;
+    }
+
+    .halo-center {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow:
+        0 0 45px rgba(212, 175, 55, 0.6),
+        inset 0 2px 4px rgba(255, 255, 255, 0.4);
+      position: relative; z-index: 2;
+      animation: centerGlowPulse 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes centerGlowPulse {
+      from { box-shadow: 0 0 35px rgba(212, 175, 55, 0.45); }
+      to   { box-shadow: 0 0 60px rgba(212, 175, 55, 0.75); }
+    }
+
+    @keyframes pulseExpand {
+      0%   { transform: scale(0.85); opacity: 0.8; box-shadow: 0 0 0 0 rgba(212,175,55,0.4); }
+      70%  { transform: scale(1.28); opacity: 0; box-shadow: 0 0 30px 10px rgba(212,175,55,0); }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Enhanced Tick Animations */
+    .tick-svg {
+      transform-origin: center;
+      animation: tickElasticPop 0.85s 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    }
+
+    .tick-path {
+      stroke-dasharray: 30;
+      stroke-dashoffset: 30;
+      animation: tickDraw 0.65s 0.4s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+
+    @keyframes tickElasticPop {
+      0% {
+        transform: scale(0) rotate(-55deg);
+        opacity: 0;
+      }
+      60% {
+        transform: scale(1.35) rotate(10deg);
+        opacity: 1;
+      }
+      80% {
+        transform: scale(0.92) rotate(-4deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes tickDraw {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* Radiant Shockwave Wave */
+    .halo-shockwave {
+      position: absolute; inset: -6px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,223,118,0.7) 0%, rgba(212,175,55,0) 70%);
+      animation: shockwavePulse 1.2s 0.35s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes shockwavePulse {
+      0%   { transform: scale(0.5); opacity: 0; }
+      50%  { opacity: 1; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    /* Starburst Sparks */
+    .starburst-container {
+      position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    }
+    .spark {
+      position: absolute; top: 50%; left: 50%;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #FFF;
+      box-shadow: 0 0 10px #D4AF37;
+      margin-left: -3.5px; margin-top: -3.5px;
+      opacity: 0;
+      animation: sparkFly 0.85s 0.45s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+    }
+
+    .spark.s1 { --tx: 0px;   --ty: -58px; background: #F9E596; }
+    .spark.s2 { --tx: 41px;  --ty: -41px; background: #D4AF37; }
+    .spark.s3 { --tx: 58px;  --ty: 0px;   background: #FFF; }
+    .spark.s4 { --tx: 41px;  --ty: 41px;  background: #10B981; }
+    .spark.s5 { --tx: 0px;   --ty: 58px;  background: #F9E596; }
+    .spark.s6 { --tx: -41px; --ty: 41px;  background: #3B82F6; }
+    .spark.s7 { --tx: -58px; --ty: 0px;   background: #D4AF37; }
+    .spark.s8 { --tx: -41px; --ty: -41px; background: #FFF; }
+
+    @keyframes sparkFly {
+      0% {
+        transform: translate(0, 0) scale(0.3);
+        opacity: 1;
+      }
+      65% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    /* Typography & Titles */
+    .hero-title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--text-prim);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .provider-greeting {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 14px;
+    }
+
+    .hero-desc {
+      font-size: 0.9375rem;
+      color: var(--text-sec);
+      line-height: 1.65;
+      margin-bottom: 32px;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Grid Feature Highlights */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 32px;
+      text-align: left;
+    }
+    @media (max-width: 520px) {
+      .feature-grid { grid-template-columns: 1fr; }
+    }
+
+    .feature-card {
+      background: rgba(20, 26, 24, 0.7);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .feature-card:hover {
+      border-color: rgba(212, 175, 55, 0.4);
+      background: rgba(26, 34, 31, 0.85);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .feature-icon {
+      width: 42px; height: 42px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      color: var(--teal);
+    }
+
+    .feature-title { font-size: 0.875rem; font-weight: 700; color: var(--text-prim); }
+    .feature-sub   { font-size: 0.75rem; color: var(--text-sec); margin-top: 2px; }
+
+    /* Primary CTA Button */
+    .btn-glow {
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
+      color: #050505;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 16px 36px;
+      border-radius: var(--radius-md);
+      box-shadow:
+        0 4px 20px rgba(212, 175, 55, 0.35),
+        0 0 30px rgba(212, 175, 55, 0.15);
+      transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .btn-glow:hover {
+      background: linear-gradient(135deg, var(--teal-light) 0%, var(--teal) 100%);
+      box-shadow: 0 0 36px rgba(212, 175, 55, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .badge-verified {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; color: var(--teal);
+      margin-bottom: 18px;
+    }
+    .pulse-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: dotPulse 1.2s ease infinite;
+    }
+  </style>
+</head>
+<body class="page-enter">
+
+<div class="bg-mesh"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="success-card-wrap">
+  <div class="success-card slide-up">
+
+    <!-- Multi-Ring Pulsing Success Icon with Tick Starburst -->
+    <div class="halo-wrap">
+      <div class="halo-pulse-1"></div>
+      <div class="halo-pulse-2"></div>
+      <div class="halo-shockwave"></div>
+      
+      <!-- Starburst Sparks Radial Explosion -->
+      <div class="starburst-container">
+        <span class="spark s1"></span>
+        <span class="spark s2"></span>
+        <span class="spark s3"></span>
+        <span class="spark s4"></span>
+        <span class="spark s5"></span>
+        <span class="spark s6"></span>
+        <span class="spark s7"></span>
+        <span class="spark s8"></span>
+      </div>
+
+      <div class="halo-center">
+        <svg class="tick-svg" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline class="tick-path" points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Verified Badge -->
+    <div class="badge-verified slide-up-d1">
+      <span class="pulse-dot"></span>
+      CLINICAL PROVIDER VERIFIED ✓
+    </div>
+
+    <!-- Provider Greeting & Title -->
+    <div class="provider-greeting slide-up-d1" id="providerGreeting">Welcome, Dental Specialist</div>
+    <h1 class="hero-title slide-up-d2">Provider Account Created!</h1>
+    <p class="hero-desc slide-up-d3">
+      Your DENTALAGE-PT clinical workspace is fully activated. You are now equipped with AI-powered OPG dental age estimation & Demirjian diagnostic tools.
+    </p>
+
+    <!-- Feature Grid -->
+    <div class="feature-grid slide-up-d3">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div>
+          <div class="feature-title">OPG Radiography</div>
+          <div class="feature-sub">Instant 5-layer AI scan</div>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="feature-title">HIPAA Compliant</div>
+          <div class="feature-sub">AES-256 Encrypted Vault</div>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 01-2-2h11"/></svg>
+        </div>
+        <div>
+          <div class="feature-title">Demirjian Engine</div>
+          <div class="feature-sub">8 Tooth Stage Analysis</div>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div>
+          <div class="feature-title">Clinical History</div>
+          <div class="feature-sub">PDF Reports & Progress</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="slide-up-d4">
+      <a href="/login/" onclick="goToLogin(event)" class="btn-glow">
+        <span>Continue to Sign In</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+  function goToLogin(e) {
+    if (e) e.preventDefault();
+    if (window.location.pathname.includes('/pages/')) {
+      window.location.href = '/pages/login.html';
+    } else {
+      window.location.href = '/login/';
+    }
+  }
+
+  // Dynamic Personalization
+  const user = auth.get();
+  if (user && (user.full_name || user.fullName)) {
+    const name = user.full_name || user.fullName;
+    document.getElementById('providerGreeting').textContent = `Welcome, ${name}`;
+  }
+
+  // Particle Confetti Burst System
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  let width = canvas.width = window.innerWidth;
+  let height = canvas.height = window.innerHeight;
+
+  window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+
+  const colors = ['#D4AF37', '#F9E596', '#3B82F6', '#10B981', '#FFFFFF', '#B38F24'];
+  const particles = [];
+
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x: width / 2,
+      y: height / 2 - 60,
+      vx: (Math.random() - 0.5) * 16,
+      vy: (Math.random() - 0.7) * 14,
+      size: Math.random() * 7 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rotation: Math.random() * 360,
+      rSpeed: (Math.random() - 0.5) * 12,
+      opacity: 1,
+      gravity: 0.16,
+      drag: 0.975
+    });
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, width, height);
+    let active = false;
+
+    particles.forEach((p) => {
+      p.vx *= p.drag;
+      p.vy = p.vy * p.drag + p.gravity;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.rSpeed;
+      p.opacity -= 0.007;
+
+      if (p.opacity > 0) {
+        active = true;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(0, p.opacity);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      }
+    });
+
+    if (active) {
+      requestAnimationFrame(animateParticles);
+    }
+  }
+
+  setTimeout(animateParticles, 150);
+</script>
+</body>
+</html>

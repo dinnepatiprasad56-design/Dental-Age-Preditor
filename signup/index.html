@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — DENTALAGE-PT</title>
+  <meta name="description" content="Register a new provider account on DENTALAGE-PT dental age analysis platform.">
+  <link rel="stylesheet" href="../styles/globals.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      position: relative;
+      overflow-x: hidden;
+      background: #050505;
+    }
+
+    /* Ambient background spotlight & grid */
+    .bg-mesh {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(212,175,55,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,175,55,0.05) 1px, transparent 1px);
+      background-size: 50px 50px;
+      mask-image: radial-gradient(circle at 50% 50%, black 50%, transparent 95%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 50%, transparent 95%);
+    }
+
+    .orb {
+      position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; filter: blur(90px);
+    }
+    .orb-1 { width: 650px; height: 650px; background: radial-gradient(circle, rgba(212,175,55,0.14) 0%, transparent 70%); top: -150px; left: -150px; }
+    .orb-2 { width: 550px; height: 550px; background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%); bottom: -150px; right: -150px; }
+
+    .signup-wrap {
+      width: 100%;
+      max-width: 920px;
+      position: relative; z-index: 10;
+      margin: auto;
+    }
+
+    /* Ultra-Premium Glassmorphism Card */
+    .signup-card {
+      background: rgba(14, 18, 17, 0.65);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 32px;
+      padding: 44px 48px;
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.8),
+        0 0 40px rgba(212, 175, 55, 0.1),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    }
+    @media (max-width: 768px) {
+      .signup-card { padding: 32px 24px; }
+    }
+
+    .logo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; justify-content: center; }
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+    }
+    .form-title { font-size: 1.8rem; font-weight: 800; color: var(--text-prim); margin-bottom: 6px; text-align: center; }
+    .form-sub   { font-size: 0.875rem; color: var(--text-sec); margin-bottom: 36px; text-align: center; }
+
+    /* Section divider & headers */
+    .form-section-title {
+      font-size: 0.75rem; font-weight: 800; color: var(--teal);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin: 24px 0 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .form-section-title::after {
+      content: ''; flex: 1; height: 1px; background: rgba(212, 175, 55, 0.15);
+    }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 640px) { .form-grid-2 { grid-template-columns: 1fr; } }
+
+    /* Glassmorphism Custom Select Component */
+    .glass-select-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .glass-select-trigger {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(14, 18, 17, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: var(--radius-md);
+      color: var(--text-prim);
+      font-size: 0.9375rem;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .glass-select-trigger:hover, .glass-select-wrap.open .glass-select-trigger {
+      border-color: var(--teal);
+      background: rgba(20, 26, 24, 0.8);
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+    }
+    .glass-select-trigger .placeholder {
+      color: var(--text-muted);
+    }
+    .glass-chevron {
+      transition: transform 0.3s ease;
+      color: var(--teal);
+    }
+    .glass-select-wrap.open .glass-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Floating Glass Dropdown Panel */
+    .glass-dropdown-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0; right: 0;
+      z-index: 1000;
+      background: rgba(12, 16, 15, 0.88);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.85),
+        0 0 30px rgba(212, 175, 55, 0.15),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px) scale(0.98);
+      transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .glass-select-wrap.open .glass-dropdown-panel {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .glass-dropdown-panel::-webkit-scrollbar {
+      width: 5px;
+    }
+    .glass-dropdown-panel::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.3);
+      border-radius: 999px;
+    }
+
+    .glass-dropdown-item {
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      color: var(--text-sec);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .glass-dropdown-item:hover {
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--text-prim);
+      padding-left: 20px;
+    }
+    .glass-dropdown-item.selected {
+      background: rgba(212, 175, 55, 0.2);
+      color: var(--teal);
+      font-weight: 700;
+    }
+    .glass-dropdown-item.disabled {
+      color: var(--text-muted);
+      opacity: 0.6;
+      cursor: default;
+    }
+    .glass-dropdown-item.disabled:hover {
+      background: transparent;
+      padding-left: 16px;
+    }
+
+    .pwd-strength { height: 4px; border-radius: 999px; background: var(--border); margin-top: 8px; overflow: hidden; }
+    .pwd-fill { height: 100%; width: 0; border-radius: 999px; transition: width 0.3s ease, background 0.3s ease; }
+    
+    .terms-row { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; margin-top: 10px; }
+    .terms-row input { accent-color: var(--teal); width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
+    .terms-row span { font-size: 0.8125rem; color: var(--text-sec); line-height: 1.6; }
+    .terms-row a { color: var(--teal); font-weight: 600; }
+
+    .form-error { padding: 12px 16px; background: var(--red-bg); border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius-sm); font-size: 0.8125rem; color: var(--red); margin-bottom: 20px; display: none; align-items: center; gap: 8px; }
+    .form-error.show { display: flex; }
+  </style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="signup-wrap page-enter">
+  <div class="signup-card slide-up">
+    <!-- Brand Logo -->
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2.4" stroke-linecap="round">
+          <path d="M12 2C7 2 3 6 3 11c0 3 1.5 5.5 3.5 7.5S9 21 12 22c3-1 5.5-3 7.5-5.5S21 14 21 11c0-5-4-9-9-9z"/>
+          <path d="M9 11c0-1.7 1.3-3 3-3s3 1.3 3 3"/>
+        </svg>
+      </div>
+      <div>
+        <div style="font-size:0.9375rem;font-weight:800;color:var(--teal);letter-spacing:0.04em">DENTALAGE-PT</div>
+        <div style="font-size:0.625rem;color:var(--text-muted);font-weight:700;letter-spacing:0.08em">CLINICAL AI PLATFORM</div>
+      </div>
+    </div>
+
+    <div class="form-title">Create Provider Account</div>
+    <div class="form-sub">Join dental professionals using AI-powered OPG dental age estimation</div>
+
+    <div class="form-error" id="signupError">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12" y2="16.01" stroke-width="2.5"/></svg>
+      <span id="signupErrorText">Error</span>
+    </div>
+
+    <form id="signupForm" onsubmit="handleSignup(event)">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        
+        <!-- SECTION 1: Personal Details -->
+        <div class="form-section-title">01. Personal Details</div>
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label class="input-label" for="fullName">Full Name</label>
+            <div class="input-icon-wrap">
+              <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              <input id="fullName" type="text" class="input" placeholder="Dr. John Smith" required>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="gender">Gender</label>
+            <div class="input-icon-wrap">
+              <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <select id="gender" class="select-input" required>
+                <option value="" disabled selected>Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label class="input-label" for="dob">Date of Birth</label>
+            <div class="input-icon-wrap">
+              <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <input id="dob" type="date" class="input" required>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="city">City / Country</label>
+            <div class="input-icon-wrap">
+              <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <input id="city" type="text" class="input" placeholder="New York, USA" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Professional & Clinical Credentials -->
+        <div class="form-section-title">02. Clinical Credentials</div>
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label class="input-label" for="role">Specialization / Role</label>
+            <div class="input-icon-wrap">
+              <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.8 2.3A.3.3 0 0 0 4.5 2h-1a.5.5 0 0 0-.5.5v3a5 5 0 0 0 10 0v-3a.5.5 0 0 0-.5-.5h-1a.3.3 0 0 0-.3.3v3a3 3 0 0 1-6 0z"/><path d="M8 8v6a3 3 0 0 0 6 0v-2h2a2 2 0 0 0 2-2V8"/><circle cx="18" cy="6" r="2"/></svg>
+              <select id="role" class="select-input" required>
+                <option value="" disabled selected>Select Practice Role</option>
+                <option value="General Dentist">General Dentist</option>
+                <option value="Orthodontist">Orthodontist</option>
+                <option value="Pediatric Dentist">Pediatric Dentist</option>
+                <option value="Oral & Maxillofacial Surgeon">Oral & Maxillofacial Surgeon</option>
+                <option value="Forensic Odontologist">Forensic Odontologist</option>
+                <option value="Maxillofacial Radiologist">Maxillofacial Radiologist</option>
+                <option value="Resident / Student">Resident / Student</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="licenseId">Dental License / Registration ID</label>
+            <div class="input-icon-wrap">
+              <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <input id="licenseId" type="text" class="input" placeholder="DENT-84920-IN" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="clinic">Clinic / Hospital Institution</label>
+          <div class="input-icon-wrap">
+            <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 7v14M21 7v14M6 21V11m4 10V11m4 10V11m4 10V11M9 7h6M12 3v4"/></svg>
+            <input id="clinic" type="text" class="input" placeholder="Apex Dental Care & Research Center" required>
+          </div>
+        </div>
+
+        <!-- SECTION 3: Account & Security -->
+        <div class="form-section-title">03. Account Security</div>
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label class="input-label" for="signupEmail">Email</label>
+            <div class="input-icon-wrap">
+              <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 4-10 9L2 4"/></svg>
+              <input id="signupEmail" type="email" class="input" placeholder="Email" required>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="mobile">Mobile Number</label>
+            <div class="input-icon-wrap">
+              <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>
+              <input id="mobile" type="tel" class="input" placeholder="+91 98765 43210" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label class="input-label" for="signupPwd">Password</label>
+            <div class="input-icon-wrap">
+              <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <input id="signupPwd" type="password" class="input" placeholder="••••••••" oninput="checkPwd(this.value)" required>
+              <span class="icon-right" onclick="togglePwd('signupPwd',this)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </span>
+            </div>
+            <div class="pwd-strength"><div class="pwd-fill" id="pwdFill"></div></div>
+            <div style="font-size:0.6875rem;color:var(--text-muted);margin-top:4px" id="pwdLabel">Minimum 8 characters</div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="confirmPwd">Confirm Password</label>
+            <div class="input-icon-wrap">
+              <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <input id="confirmPwd" type="password" class="input" placeholder="••••••••" required>
+            </div>
+          </div>
+        </div>
+
+        <label class="terms-row">
+          <input type="checkbox" id="agreeTerms" required>
+          <span>I agree to the <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>. I confirm this platform is for professional clinical use only.</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="signupBtn" style="margin-top:12px">
+          <span id="signupBtnText">Create Provider Account</span>
+          <div class="spinner" id="signupSpinner" style="display:none;width:18px;height:18px;border-width:2px"></div>
+        </button>
+      </div>
+    </form>
+
+    <p style="text-align:center;margin-top:24px;font-size:0.875rem;color:var(--text-sec)">
+      Already registered? <a href="/login" style="color:var(--teal);font-weight:700">Sign In to Portal</a>
+    </p>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+  if (auth.get()) window.location.href = '/dashboard';
+
+  function togglePwd(id) {
+    const inp = document.getElementById(id);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  function checkPwd(val) {
+    const fill  = document.getElementById('pwdFill');
+    const label = document.getElementById('pwdLabel');
+    let strength = 0;
+    if (val.length >= 8) strength++;
+    if (/[A-Z]/.test(val)) strength++;
+    if (/[0-9]/.test(val)) strength++;
+    if (/[^A-Za-z0-9]/.test(val)) strength++;
+    const colors = ['#EF4444','#F59E0B','#D4AF37','#10B981'];
+    const labels = ['Weak','Fair','Good','Strong'];
+    const pct    = [25,50,75,100];
+    fill.style.width     = (val.length ? pct[strength-1] || 10 : 0) + '%';
+    fill.style.background = val.length ? colors[strength-1] || colors[0] : '';
+    label.textContent    = val.length ? (labels[strength-1] || 'Weak') : 'Minimum 8 characters';
+    label.style.color    = val.length ? colors[strength-1] : 'var(--text-muted)';
+  }
+
+  async function handleSignup(e) {
+    e.preventDefault();
+    const fullName  = document.getElementById('fullName').value.trim();
+    const gender    = document.getElementById('gender').value;
+    const dob       = document.getElementById('dob').value;
+    const city      = document.getElementById('city').value.trim();
+    const role      = document.getElementById('role').value;
+    const licenseId = document.getElementById('licenseId').value.trim();
+    const clinic    = document.getElementById('clinic').value.trim();
+    const email     = document.getElementById('signupEmail').value.trim();
+    const mobile    = document.getElementById('mobile').value.trim();
+    const pwd       = document.getElementById('signupPwd').value;
+    const confirm   = document.getElementById('confirmPwd').value;
+    const errBox    = document.getElementById('signupError');
+    const btn       = document.getElementById('signupBtn');
+    const spinner   = document.getElementById('signupSpinner');
+    const btnText   = document.getElementById('signupBtnText');
+
+    errBox.classList.remove('show');
+
+    if (pwd !== confirm) {
+      document.getElementById('signupErrorText').textContent = 'Passwords do not match';
+      return errBox.classList.add('show');
+    }
+    if (pwd.length < 8) {
+      document.getElementById('signupErrorText').textContent = 'Password must be at least 8 characters';
+      return errBox.classList.add('show');
+    }
+
+    btn.disabled = true; spinner.style.display = 'block'; btnText.style.display = 'none';
+    try {
+      await api.signup(fullName, email, mobile, pwd, {
+        gender, dob, city, role, licenseId, clinic
+      });
+    } catch(err) {
+      console.warn('Signup API offline, continuing with local session registration');
+    }
+    auth.clear();
+    auth.set({
+      full_name: fullName,
+      fullName: fullName,
+      email,
+      mobile,
+      gender,
+      dob,
+      city,
+      role: role || 'General Dental Specialist',
+      licenseId,
+      clinic: clinic || 'Apex Dental Care & Research Center'
+    });
+    window.location.href = window.location.pathname.includes('/pages/') ? '/pages/registration-success.html' : '/registration-success/';
+  }
+
+  function initGlassDropdowns() {
+    const selects = document.querySelectorAll('select.select-input');
+    selects.forEach(select => {
+      if (select.dataset.glassInited) return;
+      select.dataset.glassInited = 'true';
+      select.style.display = 'none';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'glass-select-wrap';
+
+      const selectedOption = select.options[select.selectedIndex];
+      const trigger = document.createElement('div');
+      trigger.className = 'glass-select-trigger';
+      
+      const labelSpan = document.createElement('span');
+      labelSpan.className = selectedOption && selectedOption.value ? '' : 'placeholder';
+      labelSpan.textContent = selectedOption ? selectedOption.textContent : select.placeholder || 'Select Option';
+
+      const svgChevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svgChevron.setAttribute('class', 'glass-chevron');
+      svgChevron.setAttribute('width', '16');
+      svgChevron.setAttribute('height', '16');
+      svgChevron.setAttribute('viewBox', '0 0 24 24');
+      svgChevron.setAttribute('fill', 'none');
+      svgChevron.setAttribute('stroke', 'currentColor');
+      svgChevron.setAttribute('stroke-width', '2');
+      svgChevron.innerHTML = '<polyline points="6 9 12 15 18 9"/>';
+
+      trigger.appendChild(labelSpan);
+      trigger.appendChild(svgChevron);
+
+      const panel = document.createElement('div');
+      panel.className = 'glass-dropdown-panel';
+
+      Array.from(select.options).forEach((opt, idx) => {
+        const item = document.createElement('div');
+        item.className = 'glass-dropdown-item' + (opt.disabled ? ' disabled' : '') + (idx === select.selectedIndex ? ' selected' : '');
+        item.textContent = opt.textContent;
+
+        if (!opt.disabled) {
+          item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            select.selectedIndex = idx;
+            select.dispatchEvent(new Event('change'));
+            labelSpan.textContent = opt.textContent;
+            labelSpan.className = opt.value ? '' : 'placeholder';
+            panel.querySelectorAll('.glass-dropdown-item').forEach(i => i.classList.remove('selected'));
+            item.classList.add('selected');
+            wrap.classList.remove('open');
+          });
+        }
+        panel.appendChild(item);
+      });
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('.glass-select-wrap').forEach(w => {
+          if (w !== wrap) w.classList.remove('open');
+        });
+        wrap.classList.toggle('open');
+      });
+
+      wrap.appendChild(trigger);
+      wrap.appendChild(panel);
+      select.parentNode.insertBefore(wrap, select.nextSibling);
+    });
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.glass-select-wrap').forEach(w => w.classList.remove('open'));
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initGlassDropdowns);
+  initGlassDropdowns();
+  
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') window.location.href = '/';
+  });
+</script>
+</body>
+</html>

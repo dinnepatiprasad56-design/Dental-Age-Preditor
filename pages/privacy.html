@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Privacy Policy — DENTALAGE-PT</title>
+  <link rel="stylesheet" href="../styles/globals.css">
+  <style>
+    .legal-wrap { max-width:800px; margin:0 auto; }
+    .legal-section { margin-bottom:36px; }
+    .legal-section h2 { font-size:1.125rem; font-weight:700; color:var(--teal); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .legal-section p, .legal-section li { font-size:0.9rem; color:var(--text-sec); line-height:1.75; margin-bottom:10px; }
+    .legal-section ul { padding-left:20px; }
+    .legal-section li { list-style:disc; }
+    .highlight-box { background:var(--teal-glow-sm); border:1px solid rgba(212,175,55,0.2); border-radius:var(--radius-md); padding:16px; margin-bottom:20px; }
+  </style>
+</head>
+<body class="page-enter">
+<div class="app-shell">
+  <div class="main-layout" id="mainLayout" style="margin-left:var(--sidebar-w)">
+    <div class="page-content">
+      <div class="legal-wrap">
+        <div class="slide-up" style="margin-bottom:32px">
+          <div class="badge badge-teal" style="margin-bottom:10px">Legal</div>
+          <h1 class="text-h1" style="margin-bottom:8px">Privacy Policy</h1>
+          <p class="text-sec">Last updated: August 2026 &nbsp;•&nbsp; Version 1.0</p>
+        </div>
+
+        <div class="highlight-box slide-up-d1">
+          <div style="display:flex;gap:10px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" style="flex-shrink:0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div>
+              <div style="font-weight:700;color:var(--teal);margin-bottom:6px">HIPAA Compliant Platform</div>
+              <p style="font-size:0.875rem;color:var(--text-sec);margin:0;line-height:1.6">DENTALAGE-PT is designed for HIPAA-compliant clinical use. All medical imaging data is encrypted with AES-256 and processed locally. We do not sell, share, or permanently store patient X-ray data on external servers.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="legal-section slide-up-d2">
+          <h2>1. Data We Collect</h2>
+          <p>We collect only the minimum necessary data to provide the dental age analysis service:</p>
+          <ul>
+            <li><strong>Account Information:</strong> Full name, professional email, mobile number, and hashed password for provider authentication.</li>
+            <li><strong>OPG Scan Images:</strong> Panoramic X-ray files uploaded for AI analysis. These are processed in-memory and never permanently stored on external servers.</li>
+            <li><strong>Usage Analytics:</strong> Anonymized usage metrics (page visits, feature usage) to improve the platform — no personally identifiable information.</li>
+          </ul>
+        </div>
+
+        <div class="legal-section">
+          <h2>2. How We Use Your Data</h2>
+          <ul>
+            <li>To authenticate your provider account and maintain your session.</li>
+            <li>To perform AI-powered dental age estimation from uploaded OPG images.</li>
+            <li>To generate clinical reports for professional review.</li>
+            <li>To improve the AI model accuracy using anonymized, de-identified results.</li>
+          </ul>
+        </div>
+
+        <div class="legal-section">
+          <h2>3. Data Security</h2>
+          <p>We implement industry-standard security measures:</p>
+          <ul>
+            <li><strong>AES-256 Encryption:</strong> All data in transit and at rest is encrypted.</li>
+            <li><strong>Secure Authentication:</strong> Provider passwords are hashed using bcrypt. We never store plain-text passwords.</li>
+            <li><strong>Local Processing:</strong> OPG scan analysis occurs on your local server — images never leave your network.</li>
+            <li><strong>Session Management:</strong> Secure token-based sessions with automatic expiry.</li>
+          </ul>
+        </div>
+
+        <div class="legal-section">
+          <h2>4. Data Retention</h2>
+          <p>Account information is retained as long as your provider account is active. You may delete your account at any time from the Profile settings page, which removes all associated data within 30 days.</p>
+          <p>OPG scan images are not retained after analysis — they are processed in memory and discarded.</p>
+        </div>
+
+        <div class="legal-section">
+          <h2>5. Your Rights</h2>
+          <ul>
+            <li><strong>Access:</strong> Request a copy of your personal data at any time.</li>
+            <li><strong>Correction:</strong> Update your account information through the Profile page.</li>
+            <li><strong>Deletion:</strong> Request complete deletion of your account and data.</li>
+            <li><strong>Portability:</strong> Export your scan history and account data in JSON format.</li>
+          </ul>
+        </div>
+
+        <div class="legal-section">
+          <h2>6. Contact</h2>
+          <p>For privacy-related inquiries, contact us at: <strong style="color:var(--teal)">privacy@dentalagept.com</strong></p>
+          <p>DENTALAGE-PT Clinical AI Platform — Developed for professional dental forensic use.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script src="../js/layout.js"></script>
+<script>loadLayout('privacy');</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "dental-age-web",
+  "version": "1.0.0",
+  "description": "Dental Age Web Application",
+  "scripts": {
+    "dev": "node dev.js",
+    "test": "node test/run-all.js",
+    "test:native": "node --test test/*.test.js",
+    "test:load": "node test/loadtest.js",
+    "db:push": "npx prisma db push",
+    "db:generate": "npx prisma generate",
+    "db:seed": "node prisma/seed.js",
+    "db:studio": "npx prisma studio"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "multer": "^2.2.0",
+    "prisma": "^5.22.0"
+  }
+}

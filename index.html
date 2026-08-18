@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DENTALAGE-PT — Clinical Precision. AI Intelligence.</title>
+  <meta name="description" content="DENTALAGE-PT is a professional AI-powered dental age estimation platform. Upload OPG X-rays and get instant clinical-grade analysis using the Demirjian method.">
+  <link rel="stylesheet" href="styles/globals.css">
+  <style>
+    /* ── Landing Page Premium Styles & Animations ───────────────── */
+    .hero-page {
+      min-height: 100vh; display: flex; flex-direction: column;
+      position: relative; overflow: hidden;
+    }
+
+    /* Interactive Cursor Glow Spotlight */
+    .cursor-spotlight {
+      position: fixed; top: 0; left: 0;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, rgba(212, 175, 55, 0.02) 40%, transparent 70%);
+      pointer-events: none; z-index: 1;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease-out, opacity 0.3s ease;
+    }
+
+    /* Grid lines bg with dynamic movement */
+    .grid-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(212,175,55,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,175,55,0.05) 1px, transparent 1px);
+      background-size: 50px 50px;
+      mask-image: radial-gradient(circle at 50% 50%, black 40%, transparent 90%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 40%, transparent 90%);
+      animation: gridPulse 8s ease-in-out infinite alternate;
+    }
+    @keyframes gridPulse {
+      0%   { opacity: 0.6; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.02); }
+    }
+
+    /* Floating ambient glowing orbs */
+    .orb {
+      position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+      filter: blur(90px); opacity: 0.8;
+      animation: orbFloat 12s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 650px; height: 650px;
+      background: radial-gradient(circle, rgba(212,175,55,0.16) 0%, transparent 70%);
+      top: -220px; left: -120px;
+    }
+    .orb-2 {
+      width: 550px; height: 550px;
+      background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+      bottom: -180px; right: -120px;
+      animation-delay: -6s;
+    }
+    .orb-3 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 70%);
+      top: 40%; left: 45%;
+      animation-delay: -3s;
+    }
+    @keyframes orbFloat {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -30px) scale(1.1); }
+    }
+
+    /* Floating glowing particles */
+    .particle {
+      position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+      animation: particleFloat linear infinite;
+    }
+
+    /* Nav bar with glassmorphism */
+    .land-nav {
+      position: relative; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(5, 5, 5, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+    }
+    .land-logo { display: flex; align-items: center; gap: 12px; }
+    .land-logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+      transition: transform 0.3s ease;
+    }
+    .land-logo:hover .land-logo-icon { transform: rotate(10deg) scale(1.05); }
+    .land-logo-text { font-size: 1.05rem; font-weight: 800; color: var(--teal); letter-spacing: 0.04em; }
+    .land-nav-links { display: flex; align-items: center; gap: 12px; }
+
+    /* Hero section */
+    .hero {
+      flex: 1; display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 60px;
+      align-items: center;
+      padding: 60px 80px;
+      position: relative; z-index: 5;
+    }
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; padding: 40px 24px; text-align: center; }
+      .hero-visual { display: flex; justify-content: center; }
+      .land-nav { padding: 16px 24px; }
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 7px 16px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; color: var(--teal);
+      text-transform: uppercase; letter-spacing: 0.12em;
+      margin-bottom: 24px;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.1);
+      backdrop-filter: blur(10px);
+    }
+    .hero-eyebrow-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 8px var(--teal);
+      animation: dotPulse 1.5s ease infinite;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 5.2vw, 4.8rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+    .hero-title-gradient {
+      background: linear-gradient(135deg, #FFF 0%, #D4AF37 50%, #F9E596 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textGradientShift 5s linear infinite;
+    }
+    @keyframes textGradientShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .hero-desc {
+      font-size: 1.0625rem; color: var(--text-sec);
+      line-height: 1.75; max-width: 520px;
+      margin-bottom: 40px;
+    }
+
+    .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-ctas .btn { transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .hero-ctas .btn:hover { transform: translateY(-3px) scale(1.02); }
+
+    /* Scan stats bar with counter */
+    .stats-bar {
+      display: flex; gap: 36px;
+      margin-top: 56px;
+      padding-top: 36px;
+      border-top: 1px solid rgba(212, 175, 55, 0.15);
+      position: relative; z-index: 5;
+    }
+    .stat-item { text-align: left; flex: 1; }
+    .stat-num {
+      font-size: 2rem; font-weight: 800; color: var(--text-prim);
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #FFFFFF 0%, #D4AF37 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+    /* 3D Interactive Hero Visual Card */
+    .hero-visual {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      perspective: 1200px;
+    }
+
+    .scan-card-wrap {
+      width: 100%; max-width: 480px;
+      transition: transform 0.15s ease-out;
+      transform-style: preserve-3d;
+    }
+
+    .scan-card {
+      background: rgba(14, 16, 15, 0.85);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.8),
+        0 0 40px rgba(212, 175, 55, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+      position: relative; overflow: hidden;
+    }
+
+    /* Ambient card glare line */
+    .scan-card::before {
+      content: '';
+      position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      transform: skewX(-25deg);
+      animation: glareSweep 6s infinite ease-in-out;
+    }
+    @keyframes glareSweep {
+      0%, 70%, 100% { left: -100%; }
+      85% { left: 200%; }
+    }
+
+    .scan-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .scan-card-badge {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 12px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 999px;
+      font-size: 0.6875rem; font-weight: 700; color: var(--green);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+    }
+    .scan-card-badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      animation: dotPulse 1.2s ease infinite;
+    }
+
+    /* HUD Scanning Image Area */
+    .scan-img-area {
+      position: relative;
+      background: #030404;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 18px;
+      height: 220px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    /* Animated Laser Scanner Line */
+    .scan-laser {
+      position: absolute; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.3) 15%, var(--teal) 50%, rgba(212, 175, 55, 0.3) 85%, transparent 100%);
+      box-shadow: 0 0 15px var(--teal), 0 0 30px var(--teal);
+      animation: scanLaser 3s ease-in-out infinite alternate;
+      z-index: 10;
+    }
+    @keyframes scanLaser {
+      0%   { top: 5%; opacity: 0.3; }
+      50%  { opacity: 1; }
+      100% { top: 90%; opacity: 0.3; }
+    }
+
+    /* Dynamic Target Bounding HUD Boxes */
+    .hud-box {
+      position: absolute;
+      border: 1px dashed rgba(212, 175, 55, 0.6);
+      background: rgba(212, 175, 55, 0.04);
+      border-radius: 6px;
+      z-index: 6;
+      animation: hudPulse 2.5s ease-in-out infinite alternate;
+    }
+    .hud-box-1 { top: 25%; left: 28%; width: 44%; height: 50%; }
+    .hud-box-corner {
+      position: absolute; width: 8px; height: 8px;
+      border-color: var(--teal); border-style: solid;
+    }
+    .hud-tl { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+    .hud-tr { top: -2px; right: -2px; border-width: 2px 2px 0 0; }
+    .hud-bl { bottom: -2px; left: -2px; border-width: 0 0 2px 2px; }
+    .hud-br { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+
+    @keyframes hudPulse {
+      0%   { border-color: rgba(212, 175, 55, 0.4); box-shadow: 0 0 5px rgba(212, 175, 55, 0.1); }
+      100% { border-color: rgba(212, 175, 55, 0.9); box-shadow: 0 0 15px rgba(212, 175, 55, 0.3); }
+    }
+
+    .scan-tag {
+      position: absolute;
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 12px;
+      background: rgba(8, 12, 11, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 999px;
+      font-size: 0.6875rem; font-weight: 700; color: var(--text-prim);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+      z-index: 8;
+    }
+    .scan-tag-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .scan-tag-tl { top: 14px; left: 14px; }
+    .scan-tag-br { bottom: 14px; right: 14px; }
+
+    .scan-results-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    .result-mini {
+      background: rgba(18, 22, 20, 0.7);
+      border: 1px solid rgba(212, 175, 55, 0.15);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    .result-mini:hover {
+      border-color: rgba(212, 175, 55, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    .result-mini-val { font-size: 1.35rem; font-weight: 800; color: var(--teal); }
+    .result-mini-label { font-size: 0.625rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+    /* Floating Badges with pulse glow */
+    .floating-badge {
+      position: absolute;
+      padding: 10px 16px;
+      background: rgba(12, 16, 15, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 14px;
+      display: flex; align-items: center; gap: 9px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 20px rgba(212, 175, 55, 0.1);
+      backdrop-filter: blur(12px);
+      z-index: 15;
+      animation: floatBadge 4s ease-in-out infinite alternate;
+    }
+    .floating-badge-top { top: -16px; right: -16px; }
+    .floating-badge-bottom { bottom: -16px; left: -16px; animation-delay: -2s; }
+    @keyframes floatBadge {
+      0%   { transform: translateY(0); }
+      100% { transform: translateY(-8px); }
+    }
+
+    /* Interactive AI Pipeline Showcase Section */
+    .demo-section {
+      padding: 80px 80px 40px;
+      position: relative; z-index: 5;
+      max-width: 1280px; margin: 0 auto; width: 100%;
+    }
+    @media (max-width: 900px) { .demo-section { padding: 40px 24px; } }
+
+    .demo-header { text-align: center; max-width: 600px; margin: 0 auto 48px; }
+    .demo-title { font-size: 2rem; font-weight: 800; margin-bottom: 12px; }
+
+    .pipeline-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    }
+    @media (max-width: 860px) { .pipeline-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .pipeline-grid { grid-template-columns: 1fr; } }
+
+    .pipeline-card {
+      background: rgba(14, 18, 17, 0.6);
+      border: 1px solid rgba(212, 175, 55, 0.15);
+      border-radius: 20px;
+      padding: 24px 20px;
+      position: relative; overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      cursor: pointer;
+    }
+    .pipeline-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(212, 175, 55, 0.4);
+      background: rgba(20, 26, 24, 0.8);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.6), 0 0 24px rgba(212, 175, 55, 0.15);
+    }
+    .pipeline-step-num {
+      font-size: 0.7rem; font-weight: 800; color: var(--teal);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 12px; display: inline-block;
+      padding: 4px 10px; background: rgba(212, 175, 55, 0.08);
+      border-radius: 999px; border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    .pipeline-card-title { font-size: 1.05rem; font-weight: 700; color: var(--text-prim); margin-bottom: 8px; }
+    .pipeline-card-desc { font-size: 0.8125rem; color: var(--text-sec); line-height: 1.6; }
+
+    /* Feature pills row with hover glow */
+    .features-row {
+      display: flex; gap: 14px; flex-wrap: wrap;
+      padding: 48px 80px;
+      position: relative; z-index: 5;
+      border-top: 1px solid rgba(212, 175, 55, 0.15);
+      justify-content: center;
+    }
+    .feature-pill {
+      display: flex; align-items: center; gap: 9px;
+      padding: 12px 22px;
+      background: rgba(15, 18, 17, 0.7);
+      border: 1px solid rgba(212, 175, 55, 0.15);
+      border-radius: 999px;
+      font-size: 0.875rem; font-weight: 600; color: var(--text-sec);
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+    }
+    .feature-pill:hover {
+      color: var(--text-prim);
+      border-color: var(--teal);
+      background: rgba(212, 175, 55, 0.08);
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+    }
+    .feature-pill-icon { color: var(--teal); }
+    @media (max-width: 900px) { .features-row { padding: 32px 24px; } }
+  </style>
+</head>
+<body>
+
+<!-- Dynamic Mouse Spotlight -->
+<div class="cursor-spotlight" id="cursorSpotlight"></div>
+
+<!-- Ambient background mesh & floating orbs -->
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- Particles generated by JS -->
+<div id="particleContainer"></div>
+
+<div class="hero-page page-enter">
+  <!-- Nav Bar -->
+  <nav class="land-nav">
+    <a href="/" class="land-logo">
+      <div class="land-logo-icon" style="background:transparent;box-shadow:none;padding:0">
+        <img src="/e651093a-202f-4453-906d-5c59f76158b6.png" style="width:100%;height:100%;object-fit:cover;border-radius:11px;box-shadow:0 0 20px rgba(212,175,55,0.3)">
+      </div>
+      <span class="land-logo-text">DENTALAGE-PT</span>
+    </a>
+    <div class="land-nav-links">
+      <a href="pages/login.html" class="btn btn-outline btn-sm">Sign In</a>
+      <a href="pages/signup.html" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content slide-up">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot"></span>
+        AI-Powered Dental Age Analysis Platform
+      </div>
+
+      <h1 class="hero-title">
+        Clinical Precision.<br>
+        <span class="hero-title-gradient">AI Intelligence.</span>
+      </h1>
+
+      <p class="hero-desc">
+        Upload OPG panoramic X-rays and receive instant, clinically-grounded dental age estimation powered by the Demirjian method and deep neural networks.
+      </p>
+
+      <div class="hero-ctas">
+        <a href="pages/signup.html" class="btn btn-primary btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          Start Free Analysis
+        </a>
+        <a href="pages/onboarding.html" class="btn btn-outline btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+          See How It Works
+        </a>
+      </div>
+
+      <!-- Animated Stat Counters -->
+      <div class="stats-bar slide-up-d3">
+        <div class="stat-item">
+          <div class="stat-num" data-target="97.3" data-suffix="%">0%</div>
+          <div class="stat-label">AI Accuracy</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="8" data-prefix="" data-suffix="-Layer">0-Layer</div>
+          <div class="stat-label">OPG Validation</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">3–80</div>
+          <div class="stat-label">Age Range (yrs)</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" style="font-size:1.6rem">HIPAA</div>
+          <div class="stat-label">Compliant</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Interactive 3D Card Visual -->
+    <div class="hero-visual slide-up-d2">
+      <div class="scan-card-wrap" id="tiltCard">
+        <div class="scan-card">
+          <div class="scan-card-header">
+            <div>
+              <div style="font-size:0.7rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;">Patient OPG Panoramic Scan</div>
+              <div style="font-size:1.05rem;font-weight:800;color:var(--text-prim);margin-top:2px;">Active Analysis #814216</div>
+            </div>
+            <div class="scan-card-badge">
+              <span class="scan-card-badge-dot"></span>
+              Live
+            </div>
+          </div>
+
+          <!-- OPG Scan Container with Laser Scan & HUD Box -->
+          <div class="scan-img-area scan-container">
+            <div class="scan-laser"></div>
+            
+            <!-- HUD Bounding Target Box -->
+            <div class="hud-box hud-box-1">
+              <div class="hud-box-corner hud-tl"></div>
+              <div class="hud-box-corner hud-tr"></div>
+              <div class="hud-box-corner hud-bl"></div>
+              <div class="hud-box-corner hud-br"></div>
+            </div>
+
+            <img src="ChatGPT Image Aug 7, 2026, 10_47_38 PM.png" alt="Dental OPG Scan 3D" style="width:100%;height:100%;object-fit:cover;border-radius:14px;opacity:0.92">
+            
+            <div class="scan-tag scan-tag-tl">
+              <span class="scan-tag-dot" style="background:var(--teal);box-shadow:0 0 6px var(--teal)"></span>
+              ENAMEL: 98% CONF.
+            </div>
+            <div class="scan-tag scan-tag-br">
+              <span class="scan-tag-dot" style="background:var(--blue);box-shadow:0 0 6px var(--blue)"></span>
+              PULP: STAGE H
+            </div>
+          </div>
+
+          <div class="scan-results-row">
+            <div class="result-mini">
+              <div class="result-mini-val">28.4</div>
+              <div class="result-mini-label">Est. Age (yrs)</div>
+            </div>
+            <div class="result-mini">
+              <div class="result-mini-val" style="color:var(--green)">94%</div>
+              <div class="result-mini-label">Confidence</div>
+            </div>
+            <div class="result-mini">
+              <div class="result-mini-val" style="color:var(--blue)">G–H</div>
+              <div class="result-mini-label">Demirjian Stage</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Glow Badges -->
+      <div class="floating-badge floating-badge-top">
+        <div style="width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)"></div>
+        <span style="font-size:0.78rem;font-weight:800;color:var(--text-prim)">AI Engine Online</span>
+      </div>
+      <div class="floating-badge floating-badge-bottom">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        <span style="font-size:0.78rem;font-weight:800;color:var(--text-prim)">AES-256 Encrypted</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive AI Pipeline Demo Section -->
+  <section class="demo-section slide-up-d4">
+    <div class="demo-header">
+      <div class="hero-eyebrow" style="margin-bottom:14px">Clinical Workflow</div>
+      <h2 class="demo-title text-h2">4-Step AI Diagnostic Pipeline</h2>
+      <p class="text-sec" style="font-size:0.9375rem">Automated high-precision analysis engineered for clinical dental practices.</p>
+    </div>
+
+    <div class="pipeline-grid">
+      <div class="pipeline-card">
+        <span class="pipeline-step-num">Step 01</span>
+        <div class="pipeline-card-title">OPG Upload</div>
+        <div class="pipeline-card-desc">Drag & drop panoramic X-ray scans. Automatic DICOM & high-resolution PNG/JPG quality validation.</div>
+      </div>
+      <div class="pipeline-card">
+        <span class="pipeline-step-num">Step 02</span>
+        <div class="pipeline-card-title">Biomarker Detect</div>
+        <div class="pipeline-card-desc">Deep neural networks map tooth germs, enamel mineralisation, and pulp chamber geometry.</div>
+      </div>
+      <div class="pipeline-card">
+        <span class="pipeline-step-num">Step 03</span>
+        <div class="pipeline-card-title">Demirjian Stage</div>
+        <div class="pipeline-card-desc">Calculates maturity scores across 7 mandibular teeth using standardized clinical criteria (Stages A–H).</div>
+      </div>
+      <div class="pipeline-card">
+        <span class="pipeline-step-num">Step 04</span>
+        <div class="pipeline-card-title">Clinical Report</div>
+        <div class="pipeline-card-desc">Instant estimated dental age output with confidence intervals and downloadable HIPAA PDF report.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature Pills -->
+  <div class="features-row slide-up-d5">
+    <div class="feature-pill"><span class="feature-pill-icon">✦</span> Demirjian Method</div>
+    <div class="feature-pill"><span class="feature-pill-icon">✦</span> 8-Layer OPG Neural Net</div>
+    <div class="feature-pill"><span class="feature-pill-icon">✦</span> Clinical Biomarkers</div>
+    <div class="feature-pill"><span class="feature-pill-icon">✦</span> AES-256 Encryption</div>
+    <div class="feature-pill"><span class="feature-pill-icon">✦</span> Instant AI Processing</div>
+    <div class="feature-pill"><span class="feature-pill-icon">✦</span> PDF Report Export</div>
+    <div class="feature-pill"><span class="feature-pill-icon">✦</span> HIPAA Compliant</div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  // ─── 1. Mouse Cursor Spotlight Effect ────────────────────────
+  const spotlight = document.getElementById('cursorSpotlight');
+  document.addEventListener('mousemove', (e) => {
+    spotlight.style.left = e.clientX + 'px';
+    spotlight.style.top = e.clientY + 'px';
+  });
+
+  // ─── 2. 3D Interactive Card Tilt Effect ──────────────────────
+  const tiltCard = document.getElementById('tiltCard');
+  if (tiltCard) {
+    document.addEventListener('mousemove', (e) => {
+      const rect = tiltCard.getBoundingClientRect();
+      const cardCenterX = rect.left + rect.width / 2;
+      const cardCenterY = rect.top + rect.height / 2;
+      
+      const mouseX = e.clientX - cardCenterX;
+      const mouseY = e.clientY - cardCenterY;
+      
+      // Calculate rotation limits (-12deg to +12deg)
+      const rotateX = (-mouseY / (window.innerHeight / 2)) * 12;
+      const rotateY = (mouseX / (window.innerWidth / 2)) * 12;
+
+      tiltCard.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+    });
+
+    document.addEventListener('mouseleave', () => {
+      tiltCard.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    });
+  }
+
+  // ─── 3. Floating Golden Particles ───────────────────────────
+  const particleContainer = document.getElementById('particleContainer');
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 2;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      background: rgba(212,175,55,${Math.random()*0.5 + 0.15});
+      box-shadow: 0 0 10px rgba(212,175,55,0.4);
+      left: ${Math.random()*100}vw;
+      top: ${Math.random()*100}vh;
+      animation-duration: ${Math.random()*10 + 8}s;
+      animation-delay: ${Math.random()*4}s;
+    `;
+    particleContainer.appendChild(p);
+  }
+
+  // ─── 4. Animated Number Counters ───────────────────────────
+  function animateCounters() {
+    const statNums = document.querySelectorAll('.stat-num[data-target]');
+    statNums.forEach(el => {
+      const target = parseFloat(el.getAttribute('data-target'));
+      const suffix = el.getAttribute('data-suffix') || '';
+      const prefix = el.getAttribute('data-prefix') || '';
+      let current = 0;
+      const increment = target / 60;
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        el.textContent = `${prefix}${current % 1 !== 0 ? current.toFixed(1) : Math.round(current)}${suffix}`;
+      }, 25);
+    });
+  }
+
+  // Run counters on page load
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(animateCounters, 300);
+  });
+
+  // If already logged in, redirect to dashboard
+  if (auth.get()) window.location.href = '/pages/dashboard.html';
+</script>
+</body>
+</html>

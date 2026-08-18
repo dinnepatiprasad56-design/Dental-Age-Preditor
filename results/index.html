@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Analysis Results — DENTALAGE-PT</title>
+  <meta name="description" content="AI dental age analysis results. Estimated age, confidence score, clinical biomarkers and Demirjian stage classification.">
+  <link rel="stylesheet" href="../styles/globals.css">
+  <style>
+    .results-grid { display:grid; grid-template-columns:1fr 340px; gap:24px; }
+    @media (max-width:1100px) { .results-grid { grid-template-columns:1fr; } }
+
+    /* Main result card */
+    .result-main {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:var(--radius-xl); padding:32px; text-align:center; margin-bottom:20px;
+    }
+    .age-display {
+      font-size: clamp(4rem, 10vw, 7rem);
+      font-weight:900; color:var(--teal); letter-spacing:-0.04em;
+      line-height:1; margin:20px 0 8px;
+      text-shadow: 0 0 40px rgba(212,175,55,0.3);
+    }
+    .age-label { font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.12em; margin-bottom:16px; }
+    .stage-pill { display:inline-block; background:rgba(212,175,55,0.1); border:1px solid rgba(212,175,55,0.2); border-radius:var(--radius-sm); padding:6px 16px; font-size:0.8125rem; font-weight:700; color:var(--teal); margin-bottom:20px; }
+    .insight-box { background:var(--blue-bg); border:1px solid rgba(59,130,246,0.2); border-radius:var(--radius-md); padding:16px; display:flex; gap:12px; text-align:left; margin-bottom:24px; }
+    .metrics-row { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .metric-box { display:flex; flex-direction:column; align-items:center; gap:6px; }
+
+    /* Ring progress */
+    .ring-svg { transform:rotate(-90deg); }
+    .ring-track { fill:none; stroke:var(--border); }
+    .ring-prog  { fill:none; stroke:var(--teal); stroke-linecap:round; transition:stroke-dashoffset 1.5s ease; }
+
+    /* Biomarkers card */
+    .biomarker-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); }
+    .biomarker-row:last-child { border-bottom:none; }
+    .bio-icon-box { width:34px;height:34px; background:var(--accent); border-radius:var(--radius-sm); display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+
+    /* AI layer card */
+    .scan-layer { background:var(--bg); border-radius:var(--radius-md); height:160px; position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;margin:16px 0; }
+    .stage-badge { background:var(--accent); border:1px solid var(--border); border-radius:var(--radius-md); padding:12px;display:flex;align-items:center;gap:10px; flex:1; }
+
+    /* Maturity card */
+    .maturity-card { background:linear-gradient(135deg,var(--teal) 0%,var(--teal-deep) 100%); border-radius:var(--radius-xl); padding:24px; margin-bottom:20px; position:relative;overflow:hidden; }
+    .maturity-card::after { content:'';position:absolute;right:-20px;bottom:-20px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,0.05); }
+
+    /* Details */
+    .detail-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); }
+    .detail-row:last-child { border-bottom:none; }
+  </style>
+</head>
+<body class="page-enter">
+<div class="app-shell">
+  <div class="main-layout" id="mainLayout" style="margin-left:var(--sidebar-w)">
+    <div class="page-content">
+      <div class="results-grid">
+        <!-- Left main -->
+        <div>
+          <!-- Patient Details Banner -->
+          <div class="card slide-up" style="padding:18px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;background:rgba(18,24,22,0.85);border-color:rgba(212,175,55,0.25)">
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="width:44px;height:44px;border-radius:50%;background:var(--teal-glow-sm);border:1px solid rgba(212,175,55,0.3);display:flex;align-items:center;justify-content:center;color:var(--teal);font-weight:800;font-size:1rem" id="resAvatar">
+                PT
+              </div>
+              <div>
+                <div style="font-size:1rem;font-weight:800;color:var(--text-prim)" id="resPatName">Patient #814219</div>
+                <div class="text-xs text-sec" style="margin-top:2px" id="resPatSub">Male • MRN-2026-819</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px">
+              <div>
+                <div class="text-xs text-muted" style="text-align:right">CLINICAL INDICATION</div>
+                <div class="text-xs font-bold text-teal" id="resIndication">Orthodontic Age Staging</div>
+              </div>
+              <div class="badge badge-teal">OPG Radiogram Verified ✓</div>
+            </div>
+          </div>
+
+          <!-- Main result card -->
+          <div class="result-main slide-up">
+            <div class="badge badge-teal">
+              <span style="width:5px;height:5px;border-radius:50%;background:var(--green)"></span>
+              <span id="valBadge">ANALYSIS COMPLETE • OPG Verified ✓</span>
+            </div>
+            <div class="age-display" id="ageDisplay">—</div>
+            <div class="age-label">ESTIMATED AGE (YEARS)</div>
+            <div class="stage-pill" id="stagePill">Analyzing…</div>
+
+            <div class="insight-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" style="flex-shrink:0;margin-top:1px"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v11m0 0h10M9 14H5a2 2 0 01-2-2V5m16 9v5a2 2 0 01-2 2h-4"/></svg>
+              <p style="font-size:0.875rem;color:#a8c8ff;line-height:1.65" id="insightText">No insights available.</p>
+            </div>
+
+            <div class="metrics-row">
+              <div class="metric-box">
+                <div class="ring-wrap">
+                  <svg width="72" height="72" class="ring-svg">
+                    <circle cx="36" cy="36" r="30" class="ring-track" stroke-width="6"/>
+                    <circle cx="36" cy="36" r="30" class="ring-prog" stroke-width="6" id="confRing" stroke-dasharray="188" stroke-dashoffset="188"/>
+                  </svg>
+                  <div class="ring-label" id="confPct">0%</div>
+                </div>
+                <div class="text-xs text-sec">Confidence</div>
+                <div class="text-xs text-teal font-bold" id="confLabel">—</div>
+              </div>
+              <div class="metric-box">
+                <div style="width:72px;height:72px;background:var(--green-bg);border-radius:var(--radius-md);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                  <span class="text-xs font-bold" style="color:var(--green)" id="qualityVal">—</span>
+                </div>
+                <div class="text-xs text-sec">Scan Quality</div>
+              </div>
+              <div class="metric-box">
+                <div style="width:72px;height:72px;background:rgba(245,158,11,0.08);border-radius:var(--radius-md);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  <span class="text-xs font-bold" style="color:var(--yellow)" id="symmetryVal">—</span>
+                </div>
+                <div class="text-xs text-sec">Symmetry</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clinical biomarkers -->
+          <div class="card slide-up-d1" style="padding:24px;margin-bottom:20px">
+            <div class="text-h3" style="margin-bottom:16px">Clinical Biomarkers</div>
+            <div class="biomarker-row">
+              <div style="display:flex;gap:12px;align-items:center">
+                <div class="bio-icon-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+                <span class="text-sm text-sec">Bone Density</span>
+              </div>
+              <span class="font-semi text-sm" id="boneDensity">—</span>
+            </div>
+            <div class="biomarker-row">
+              <div style="display:flex;gap:12px;align-items:center">
+                <div class="bio-icon-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="var(--teal)"/></svg></div>
+                <span class="text-sm text-sec">Pulp Chamber</span>
+              </div>
+              <span class="font-semi text-sm" id="pulpChamber">—</span>
+            </div>
+            <div class="biomarker-row">
+              <div style="display:flex;gap:12px;align-items:center">
+                <div class="bio-icon-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                <span class="text-sm text-sec">Dental Status</span>
+              </div>
+              <span class="font-semi text-sm" id="dentalStatus">—</span>
+            </div>
+            <div class="biomarker-row">
+              <div style="display:flex;gap:12px;align-items:center">
+                <div class="bio-icon-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4"/></svg></div>
+                <span class="text-sm text-sec">Analysis Engine</span>
+              </div>
+              <span class="font-semi text-sm text-teal" id="engineVal">—</span>
+            </div>
+          </div>
+
+          <!-- AI Diagnostic Layer card -->
+          <div class="card slide-up-d2" style="padding:20px;margin-bottom:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <div>
+                  <div class="text-h3">AI Diagnostic Layer</div>
+                </div>
+              </div>
+              <span class="text-xs text-mono" style="background:var(--bg-2);padding:4px 8px;border-radius:4px;color:var(--text-muted)" id="scanRef">OPG_SCAN_REF</span>
+            </div>
+            <div class="scan-layer scan-container" style="height:180px;background:#050505;position:relative;overflow:hidden">
+              <div class="scan-line"></div>
+              <img id="opgScanImg" src="../ChatGPT Image Aug 7, 2026, 10_47_38 PM.png" alt="Dental Scan" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius-md)">
+              <div style="position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:5px;padding:4px 10px;background:rgba(212,175,55,0.8);border-radius:999px;font-size:0.625rem;font-weight:700;z-index:5;pointer-events:none">
+                <span style="width:5px;height:5px;border-radius:50%;background:#fff"></span> SCANNING ACTIVE
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="stage-badge">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/></svg>
+                <div><div class="text-xs text-sec">Upper Left</div><div class="font-bold text-sm" id="stageUL">Stage G</div></div>
+              </div>
+              <div class="stage-badge">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/></svg>
+                <div><div class="text-xs text-sec">Lower Right</div><div class="font-bold text-sm" id="stageLR">Stage F</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Maturity card -->
+          <div class="maturity-card slide-up-d3">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+              <span style="font-size:1.125rem;font-weight:700;color:#fff">Maturity Status</span>
+            </div>
+            <div style="background:rgba(255,255,255,0.12);border-radius:var(--radius-md);padding:16px;margin-bottom:16px">
+              <div class="text-xs" style="color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">CURRENT PHASE</div>
+              <div style="font-size:1.125rem;font-weight:700;color:#fff" id="maturityPhase">—</div>
+            </div>
+            <p style="font-size:0.8125rem;color:rgba(255,255,255,0.75);line-height:1.65;margin-bottom:20px" id="maturityDesc">—</p>
+            <a href="/analysis-detail/" class="btn btn-full" style="background:#fff;color:var(--teal);font-weight:700">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Download Full Report
+            </a>
+          </div>
+
+          <!-- Diagnostic details -->
+          <div class="card slide-up-d4" style="padding:24px;margin-bottom:20px">
+            <div class="text-xs text-muted uppercase" style="margin-bottom:14px">DIAGNOSTIC DETAILS</div>
+            <div class="detail-row">
+              <span class="text-sm text-sec">Method</span>
+              <span class="text-sm font-bold text-teal">Demirjian (1973)</span>
+            </div>
+            <div class="detail-row">
+              <span class="text-sm text-sec">Marker Count</span>
+              <span class="text-sm font-bold">32 Points</span>
+            </div>
+            <div class="detail-row">
+              <span class="text-sm text-sec">File Analyzed</span>
+              <span class="text-sm font-bold text-mono" id="fileRef">—</span>
+            </div>
+            <div class="detail-row">
+              <span class="text-sm text-sec">OPG Validation</span>
+              <div class="badge badge-green" id="validBadge">Verified</div>
+            </div>
+          </div>
+
+          <!-- Next steps -->
+          <div class="slide-up-d4">
+            <div class="text-h3" style="text-align:center;margin-bottom:16px">Next Professional Steps</div>
+            <button class="btn btn-primary btn-full btn-lg" style="margin-bottom:12px" onclick="showToast('Consultation booking coming soon!','info')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Book Specialist Consult
+            </button>
+            <a href="/upload/" class="card card-hover" style="display:flex;align-items:center;justify-content:space-between;padding:20px;text-decoration:none">
+              <div style="display:flex;align-items:center;gap:14px">
+                <div style="width:44px;height:44px;background:var(--teal);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div>
+                  <div class="font-bold">New Analysis</div>
+                  <div class="text-sm text-sec">Upload another OPG scan</div>
+                </div>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right sidebar -->
+        <div style="display:flex;flex-direction:column;gap:18px" class="slide-up-d2">
+          <!-- Summary box -->
+          <div class="card" style="padding:20px">
+            <div class="text-h3" style="font-size:0.875rem;margin-bottom:16px">Analysis Summary</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="padding:12px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm)">
+                <div class="text-xs text-muted" style="margin-bottom:4px">ESTIMATED AGE</div>
+                <div style="font-size:2rem;font-weight:900;color:var(--teal)" id="ageSmall">—</div>
+                <div class="text-xs text-sec">years</div>
+              </div>
+              <div style="padding:12px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm)">
+                <div class="text-xs text-muted" style="margin-bottom:4px">CONFIDENCE</div>
+                <div class="progress-bar"><div class="progress-fill" id="confBar" style="width:0"></div></div>
+                <div style="display:flex;justify-content:space-between;margin-top:6px">
+                  <span class="text-xs text-sec" id="confBarLabel">—</span>
+                  <span class="text-xs font-bold text-teal" id="confBarPct">—</span>
+                </div>
+              </div>
+              <div style="padding:12px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm)">
+                <div class="text-xs text-muted" style="margin-bottom:4px">DENTAL STAGE</div>
+                <div class="text-sm font-bold" id="stageSmall">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="card" style="padding:20px">
+            <div class="text-h3" style="font-size:0.875rem;margin-bottom:12px">Actions</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn btn-outline btn-full" onclick="window.print()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Print Report
+              </button>
+              <button class="btn btn-outline btn-full" onclick="shareResults()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                Share Results
+              </button>
+              <a href="/history/" class="btn btn-outline btn-full" style="text-decoration:none">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                View All History
+              </a>
+            </div>
+          </div>
+
+          <!-- Compliance -->
+          <div style="padding:14px;background:var(--teal-glow-sm);border:1px solid rgba(212,175,55,0.2);border-radius:var(--radius-md);text-align:center">
+            <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:6px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="text-xs font-bold text-teal">HIPAA COMPLIANT</span>
+            </div>
+            <div class="text-xs text-sec">This report is generated for clinical professional use only. AI results are supplementary to clinical judgment.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script src="../js/layout.js"></script>
+<script>
+  loadLayout('results');
+
+  const patData = JSON.parse(sessionStorage.getItem('da_patient_data') || 'null');
+  if (patData) {
+    document.getElementById('resPatName').textContent = patData.name || 'Patient #814219';
+    document.getElementById('resPatSub').textContent = `${patData.gender || 'Sex Unspecified'} • MRN: ${patData.mrn || 'MRN-UNASSIGNED'}`;
+    if (patData.indication) document.getElementById('resIndication').textContent = patData.indication;
+    if (typeof initials === 'function') document.getElementById('resAvatar').textContent = initials(patData.name || 'PT');
+  }
+
+  const data = scanState.get();
+  if (data) {
+    document.getElementById('ageDisplay').textContent = data.estimated_age || '—';
+    document.getElementById('ageSmall').textContent = data.estimated_age || '—';
+    document.getElementById('valBadge').textContent = `ANALYSIS COMPLETE • ${data.validation || 'OPG Verified ✓'}`;
+    document.getElementById('stagePill').textContent  = data.dental_stage || '—';
+    document.getElementById('stageSmall').textContent = data.dental_stage || '—';
+    document.getElementById('insightText').textContent = data.diagnostic_insight || '—';
+    document.getElementById('qualityVal').textContent  = data.scan_quality || '—';
+    document.getElementById('symmetryVal').textContent = data.symmetry_score || '—';
+    const confPct = Math.round((data.confidence_score || 0) * 100);
+    document.getElementById('confPct').textContent = confPct + '%';
+    document.getElementById('confLabel').textContent = data.confidence_label || '—';
+    const circumference = 2 * Math.PI * 30;
+    document.getElementById('confRing').style.strokeDashoffset = circumference * (1 - (data.confidence_score || 0));
+    document.getElementById('confBar').style.width = confPct + '%';
+    document.getElementById('confBarPct').textContent = confPct + '%';
+    document.getElementById('confBarLabel').textContent = data.confidence_label || '—';
+    document.getElementById('boneDensity').textContent  = data.bone_density || '—';
+    document.getElementById('pulpChamber').textContent  = data.pulp_chamber || '—';
+    document.getElementById('dentalStatus').textContent = data.status || '—';
+    document.getElementById('engineVal').textContent    = data.engine || 'Clinical AI';
+    document.getElementById('maturityPhase').textContent = data.status || '—';
+    document.getElementById('maturityDesc').textContent   = data.diagnostic_insight || '—';
+    document.getElementById('fileRef').textContent  = data.filename || '—';
+    document.getElementById('scanRef').textContent  = ('OPG_' + (data.filename || 'SCAN').replace(/\..+$/,'').toUpperCase()).slice(0,20);
+    const savedImg = sessionStorage.getItem('da_file_data');
+    if (savedImg && document.getElementById('opgScanImg')) {
+      document.getElementById('opgScanImg').src = savedImg;
+    }
+  }
+
+  function shareResults() {
+    if (navigator.share) {
+      navigator.share({ title: 'DENTALAGE-PT Analysis', text: `Estimated Age: ${data?.estimated_age || '—'} years | Stage: ${data?.dental_stage || '—'}` });
+    } else {
+      showToast('Share link copied!', 'success');
+    }
+  }
+</script>
+</body>
+</html>

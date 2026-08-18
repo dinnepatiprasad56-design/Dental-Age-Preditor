@@ -1,0 +1,42 @@
+name: DentalAge CI & Automated Test Suite
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Run 1,350 Test Cases & Concurrency Load Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci || npm install
+
+      - name: Setup Prisma Client & SQLite Database
+        run: |
+          npx prisma generate
+          npx prisma db push
+
+      - name: Start DentalAge Server in Background
+        run: |
+          node server.js &
+          sleep 4
+
+      - name: Execute Native Test Suite (1,350 Test Cases)
+        run: node --test test/*.test.js
+
+      - name: Execute Master Test Orchestrator & Load Test Suite
+        run: node test/run-all.js

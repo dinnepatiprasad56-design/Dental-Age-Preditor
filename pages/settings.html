@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Settings — DENTALAGE-PT</title>
+  <link rel="stylesheet" href="../styles/globals.css">
+  <style>
+    .settings-row { display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border); }
+    .settings-row:last-child { border-bottom:none; }
+    .settings-label { font-size:0.9375rem;font-weight:600;color:var(--text-prim); }
+    .settings-sub   { font-size:0.75rem;color:var(--text-sec);margin-top:2px; }
+    .settings-card  { background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px; }
+    .settings-section-label { font-size:0.75rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px; }
+    .select-input { background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text-prim);font-size:0.875rem;cursor:pointer; }
+    .select-input:focus { outline:none;border-color:var(--teal); }
+  </style>
+</head>
+<body class="page-enter">
+<div class="app-shell">
+  <div class="main-layout" id="mainLayout" style="margin-left:var(--sidebar-w)">
+    <div class="page-content" style="max-width:700px">
+      <div class="slide-up" style="margin-bottom:24px">
+        <h1 class="text-h1" style="margin-bottom:6px">Settings</h1>
+        <p class="text-sec">Configure your DENTALAGE-PT preferences and account settings.</p>
+      </div>
+
+      <!-- Appearance -->
+      <div class="settings-card slide-up-d1">
+        <div class="settings-section-label">Appearance</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Theme</div>
+            <div class="settings-sub">Interface color scheme</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button type="button" id="btnThemeDark" class="btn btn-sm" onclick="switchAppTheme('dark')">Dark</button>
+            <button type="button" id="btnThemeLight" class="btn btn-sm" onclick="switchAppTheme('light')">Light</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Language</div>
+            <div class="settings-sub">Interface language</div>
+          </div>
+          <select class="select-input">
+            <option>English (US)</option>
+            <option>Hindi</option>
+            <option>Spanish</option>
+            <option>French</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Date Format</div>
+            <div class="settings-sub">How dates are displayed</div>
+          </div>
+          <select class="select-input">
+            <option>MMM DD, YYYY</option>
+            <option>DD/MM/YYYY</option>
+            <option>YYYY-MM-DD</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="settings-card slide-up-d2">
+        <div class="settings-section-label">Notifications</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Analysis Complete</div>
+            <div class="settings-sub">Alert when AI analysis finishes</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Critical Anomaly Alert</div>
+            <div class="settings-sub">Notify on high-priority findings</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Weekly Summary</div>
+            <div class="settings-sub">Receive weekly diagnostic digest</div>
+          </div>
+          <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Marketing Emails</div>
+            <div class="settings-sub">Promotions and new features</div>
+          </div>
+          <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+
+      <!-- Data & Privacy -->
+      <div class="settings-card slide-up-d3">
+        <div class="settings-section-label">Data & Privacy</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Scan Data Retention</div>
+            <div class="settings-sub">How long to keep scan history</div>
+          </div>
+          <select class="select-input">
+            <option>90 days</option>
+            <option>1 year</option>
+            <option>Forever</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Analytics</div>
+            <div class="settings-sub">Share anonymous usage data</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Export All Data</div>
+            <div class="settings-sub">Download all your scan data as JSON</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="showToast('Data export feature coming soon','info')">Export</button>
+        </div>
+        <div class="settings-row" style="cursor:pointer" onclick="showDeleteModal()">
+          <div>
+            <div class="settings-label" style="color:var(--red)">Delete Account</div>
+            <div class="settings-sub">Permanently remove all data</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+
+      <!-- API / Backend -->
+      <div class="settings-card slide-up-d3">
+        <div class="settings-section-label">Backend Connection</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">API Endpoint</div>
+            <div class="settings-sub text-mono" id="apiUrl">http://localhost:8000</div>
+          </div>
+          <div id="apiStatus" class="badge">Checking…</div>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">AI Engine</div>
+            <div class="settings-sub">Clinical Analysis Engine v1.0</div>
+          </div>
+          <div class="badge badge-teal">Active</div>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">App Version</div>
+            <div class="settings-sub">DENTALAGE-PT Web 1.0.0</div>
+          </div>
+          <div class="badge badge-blue">Latest</div>
+        </div>
+      </div>
+
+      <!-- Save button -->
+      <div class="slide-up-d4">
+        <button class="btn btn-primary btn-full btn-lg" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script src="../js/layout.js"></script>
+<script>
+  loadLayout('settings');
+
+  function syncThemeUI() {
+    const cur = (typeof theme !== 'undefined') ? theme.get() : 'dark';
+    const darkBtn = document.getElementById('btnThemeDark');
+    const lightBtn = document.getElementById('btnThemeLight');
+    if (!darkBtn || !lightBtn) return;
+    if (cur === 'light') {
+      lightBtn.className = 'btn btn-primary btn-sm';
+      lightBtn.style.background = 'var(--teal)';
+      lightBtn.style.color = '#FFF';
+      darkBtn.className = 'btn btn-outline btn-sm';
+      darkBtn.style.background = 'transparent';
+      darkBtn.style.color = 'var(--text-prim)';
+    } else {
+      darkBtn.className = 'btn btn-primary btn-sm';
+      darkBtn.style.background = 'var(--teal)';
+      darkBtn.style.color = '#000';
+      lightBtn.className = 'btn btn-outline btn-sm';
+      lightBtn.style.background = 'transparent';
+      lightBtn.style.color = 'var(--text-prim)';
+    }
+  }
+
+  function switchAppTheme(val) {
+    if (typeof theme !== 'undefined') {
+      theme.set(val);
+      syncThemeUI();
+      if (typeof showToast !== 'undefined') showToast(`Switched to ${val.toUpperCase()} theme!`, 'success');
+    }
+  }
+
+  syncThemeUI();
+
+  async function checkAPI() {
+    const badge = document.getElementById('apiStatus');
+    try {
+      await api.health();
+      badge.className = 'badge badge-green';
+      badge.textContent = 'Connected';
+    } catch {
+      badge.className = 'badge badge-red';
+      badge.textContent = 'Offline';
+    }
+  }
+  checkAPI();
+
+  function saveSettings() {
+    showToast('Settings saved!', 'success');
+  }
+  function showDeleteModal() {
+    if (confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+      auth.clear(); scanState.clear();
+      window.location.href = '/index.html';
+    }
+  }
+</script>
+</body>
+</html>

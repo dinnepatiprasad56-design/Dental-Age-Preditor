@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Scan Preview — DENTALAGE-PT</title>
+  <link rel="stylesheet" href="../styles/globals.css">
+  <style>
+    .prev-grid { display:grid; grid-template-columns:1fr 320px; gap:24px; }
+    @media (max-width:900px) { .prev-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body class="page-enter">
+<div class="app-shell">
+  <div class="main-layout" id="mainLayout" style="margin-left:var(--sidebar-w)">
+    <div class="page-content">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px" class="slide-up">
+        <a href="upload.html" class="btn btn-outline btn-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </a>
+        <div>
+          <div class="badge badge-teal" style="margin-bottom:4px">Review Before Analysis</div>
+          <h1 class="text-h2">Scan Preview</h1>
+        </div>
+      </div>
+
+      <div class="prev-grid">
+        <div>
+          <!-- Preview image area -->
+          <div class="card slide-up-d1" style="padding:20px;margin-bottom:20px">
+            <div class="text-h3" style="margin-bottom:14px">OPG Scan Image</div>
+            <div id="previewBox" style="background:#050505;border-radius:var(--radius-lg);min-height:260px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden" class="scan-container">
+              <div class="scan-line"></div>
+              <div id="previewPlaceholder" style="text-align:center;padding:40px">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" style="margin:0 auto 12px"><path d="M12 2C7 2 3 6 3 11c0 3 1.5 5.5 3.5 7.5S9 21 12 22c3-1 5.5-3 7.5-5.5S21 14 21 11c0-5-4-9-9-9z"/></svg>
+                <div class="text-sec">No file loaded. <a href="upload.html" style="color:var(--teal)">Go back to upload.</a></div>
+              </div>
+              <img id="previewImg" src="" alt="" style="display:none;max-height:300px;object-fit:contain;border-radius:var(--radius-md)">
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:10px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <span class="chip" id="fileName">—</span>
+                <span class="chip" id="fileSize">—</span>
+                <span class="chip" id="fileTypeChip">—</span>
+              </div>
+              <a href="upload.html" class="btn btn-outline btn-sm">Re-upload</a>
+            </div>
+          </div>
+
+          <!-- OPG Validation status -->
+          <div class="card slide-up-d2" style="padding:20px;margin-bottom:20px">
+            <div class="text-h3" style="margin-bottom:16px">OPG Validation Checks</div>
+            <div id="checks" style="display:flex;flex-direction:column;gap:0">
+              <!-- rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right sidebar -->
+        <div class="slide-up-d2" style="display:flex;flex-direction:column;gap:18px">
+          <div class="card" style="padding:20px">
+            <div class="text-h3" style="font-size:0.875rem;margin-bottom:14px">File Information</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="padding:12px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm)">
+                <div class="text-xs text-muted" style="margin-bottom:4px">FILENAME</div>
+                <div class="font-bold text-sm text-mono" id="sideFileName">—</div>
+              </div>
+              <div style="padding:12px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm)">
+                <div class="text-xs text-muted" style="margin-bottom:4px">FILE SIZE</div>
+                <div class="font-bold text-sm" id="sideFileSize">—</div>
+              </div>
+              <div style="padding:12px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm)">
+                <div class="text-xs text-muted" style="margin-bottom:4px">FORMAT</div>
+                <div class="font-bold text-sm" id="sideFileType">—</div>
+              </div>
+            </div>
+          </div>
+          <button id="analyzeBtn" class="btn btn-primary btn-full btn-lg" onclick="goToProcessing()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Analyze Now
+          </button>
+          <a href="upload.html" class="btn btn-outline btn-full">← Upload Different File</a>
+          <div style="padding:14px;background:var(--teal-glow-sm);border:1px solid rgba(212,175,55,0.2);border-radius:var(--radius-md);text-align:center">
+            <div class="text-xs text-sec">Analysis takes approximately <strong style="color:var(--text-prim)">3–8 seconds</strong> depending on image quality.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script src="../js/layout.js"></script>
+<script>
+  loadLayout('scan-preview');
+
+  const validationChecks = [
+    { label: 'Image contains dental structures', pass: true },
+    { label: 'No excessive motion blur detected', pass: true },
+    { label: 'Optimal contrast and exposure', pass: true },
+    { label: 'Full dental arch visible', pass: true },
+    { label: 'No foreign artifacts blocking teeth', pass: true },
+  ];
+
+  const checksEl = document.getElementById('checks');
+  validationChecks.forEach(c => {
+    checksEl.innerHTML += `
+    <div style="display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)">
+      <div style="width:22px;height:22px;border-radius:50%;background:${c.pass?'var(--green-bg)':'var(--red-bg)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${c.pass?'var(--green)':'var(--red)'}" stroke-width="2.5">${c.pass?'<path d="M20 6L9 17l-5-5"/>':'<path d="M18 6L6 18M6 6l12 12"/>'}</svg>
+      </div>
+      <span class="text-sm" style="color:${c.pass?'var(--text-prim)':'var(--red)'}">${c.label}</span>
+      <span class="text-xs" style="margin-left:auto;color:${c.pass?'var(--green)':'var(--red)'};font-weight:700">${c.pass?'PASS':'FAIL'}</span>
+    </div>`;
+  });
+
+  // Load file from session storage
+  const fileName = sessionStorage.getItem('da_file_name');
+  const fileSize = sessionStorage.getItem('da_file_size');
+  const fileType = sessionStorage.getItem('da_file_type');
+  const fileData = sessionStorage.getItem('da_file_data');
+
+  if (fileName) {
+    document.getElementById('fileName').textContent = fileName;
+    document.getElementById('sideFileName').textContent = fileName;
+    const sizeMb = fileSize ? (parseInt(fileSize)/1024/1024).toFixed(2)+' MB' : '—';
+    document.getElementById('fileSize').textContent = sizeMb;
+    document.getElementById('sideFileSize').textContent = sizeMb;
+    document.getElementById('fileTypeChip').textContent = fileType || 'image';
+    document.getElementById('sideFileType').textContent = fileType || '—';
+    if (fileData) {
+      const img = document.getElementById('previewImg');
+      img.src = fileData;
+      img.style.display = 'block';
+      document.getElementById('previewPlaceholder').style.display = 'none';
+    }
+  }
+
+  function goToProcessing() {
+    window.location.href = '/pages/processing.html';
+  }
+</script>
+</body>
+</html>

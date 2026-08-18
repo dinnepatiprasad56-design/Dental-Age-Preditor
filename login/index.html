@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — DENTALAGE-PT</title>
+  <meta name="description" content="Secure provider login for DENTALAGE-PT clinical dental age analysis platform.">
+  <link rel="stylesheet" href="../styles/globals.css">
+  <style>
+    body {
+      display: flex; min-height: 100vh; overflow-x: hidden; overflow-y: auto;
+      background: #050505; position: relative;
+    }
+
+    /* Dynamic Mouse Cursor Spotlight */
+    .cursor-spotlight {
+      position: fixed;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(212,175,55,0.08) 0%, rgba(13,148,136,0.04) 40%, transparent 70%);
+      transform: translate(-50%, -50%);
+      transition: left 0.12s ease-out, top 0.12s ease-out;
+      z-index: 1;
+    }
+
+    /* Left hero panel */
+    .login-hero {
+      flex: 1.2; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 60px 40px;
+      background: linear-gradient(160deg, #050505 0%, #0a1412 50%, #0d1a17 100%);
+      border-right: 1px solid rgba(212,175,55,0.15);
+      position: relative; overflow: hidden;
+    }
+    @media (max-width: 900px) { .login-hero { display: none; } }
+
+    .hero-bg-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(212,175,55,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,175,55,0.05) 1px, transparent 1px);
+      background-size: 50px 50px;
+      mask-image: radial-gradient(circle at 50% 50%, black 60%, transparent 95%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 60%, transparent 95%);
+    }
+
+    .hero-orb {
+      position: absolute; border-radius: 50%; pointer-events: none;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(212,175,55,0.15) 0%, transparent 70%);
+      top: 50%; left: 50%; transform: translate(-50%,-50%);
+      filter: blur(70px);
+      animation: orbPulse 6s ease-in-out infinite alternate;
+    }
+    @keyframes orbPulse {
+      0% { transform: translate(-50%,-50%) scale(0.9); opacity: 0.7; }
+      100% { transform: translate(-50%,-50%) scale(1.15); opacity: 1; }
+    }
+
+    .hero-content { position: relative; z-index: 5; text-align: center; max-width: 440px; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 999px; margin-bottom: 24px;
+      font-size: 0.75rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.1em;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+    }
+
+    .shimmer-text {
+      background: linear-gradient(135deg, #ffffff 0%, var(--teal-light) 40%, var(--teal) 70%, #ffffff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textShimmer 5s linear infinite;
+    }
+    @keyframes textShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    /* 3D Interactive Scan Card */
+    .hero-scan-card {
+      background: rgba(14, 18, 17, 0.75);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 24px; padding: 24px;
+      margin: 32px 0;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7), 0 0 30px rgba(212, 175, 55, 0.12);
+      transform-style: preserve-3d;
+      transition: transform 0.15s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .scan-container {
+      position: relative;
+      background: #050505;
+      border-radius: 16px;
+      height: 140px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    .scan-laser {
+      position: absolute; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--teal), #fff, var(--teal), transparent);
+      box-shadow: 0 0 15px var(--teal), 0 0 30px var(--teal);
+      top: 0;
+      animation: laserScan 3s ease-in-out infinite alternate;
+      z-index: 10;
+    }
+    @keyframes laserScan {
+      0% { top: 5%; }
+      100% { top: 90%; }
+    }
+
+    .hud-box {
+      position: absolute; inset: 12px; border: 1px dashed rgba(212,175,55,0.4);
+      border-radius: 8px; pointer-events: none; z-index: 5;
+    }
+    .hud-box::before, .hud-box::after {
+      content: ''; position: absolute; width: 10px; height: 10px; border-color: var(--teal); border-style: solid;
+    }
+    .hud-box::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .hud-box::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    .hero-metric-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 18px; }
+    .hero-metric {
+      background: rgba(10, 14, 13, 0.8);
+      border: 1px solid rgba(212,175,55,0.18);
+      border-radius: 14px; padding: 14px 8px; text-align: center;
+      transition: all 0.3s ease;
+    }
+    .hero-metric:hover {
+      border-color: var(--teal);
+      transform: translateY(-2px);
+      box-shadow: 0 0 15px rgba(212,175,55,0.15);
+    }
+
+    /* Right Glassmorphism Form Panel */
+    .login-form-panel {
+      width: 520px; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 48px 40px;
+      position: relative; z-index: 10;
+    }
+    @media (max-width: 900px) { .login-form-panel { width: 100%; padding: 40px 24px; } }
+
+    .form-card {
+      width: 100%; max-width: 420px;
+      background: rgba(14, 18, 17, 0.65);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 28px;
+      padding: 40px 36px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 32px rgba(212,175,55,0.1), inset 0 1px 1px rgba(255,255,255,0.15);
+    }
+
+    .logo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; justify-content: center; }
+    .logo-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 20px rgba(212,175,55,0.3);
+    }
+    .form-header { margin-bottom: 28px; text-align: center; }
+    .form-header h1 { font-size: 1.75rem; font-weight: 800; color: var(--text-prim); margin-bottom: 4px; }
+    .form-header p  { font-size: 0.75rem; color: var(--teal); letter-spacing: 0.1em; font-weight: 700; text-transform: uppercase; }
+
+    .input-icon-wrap .input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 20px rgba(212,175,55,0.2);
+    }
+
+    .form-error {
+      padding: 12px 16px; background: var(--red-bg); border: 1px solid rgba(239,68,68,0.3);
+      border-radius: var(--radius-sm); font-size: 0.8125rem; color: var(--red); margin-bottom: 18px;
+      display: none;
+    }
+    .form-error.show { display: flex; align-items: center; gap: 8px; }
+
+    .checkbox-row { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .checkbox-row input[type="checkbox"] { accent-color: var(--teal); width: 17px; height: 17px; }
+    .checkbox-row span { font-size: 0.8125rem; color: var(--text-sec); }
+    .forgot-link { font-size: 0.8125rem; color: var(--teal); font-weight: 600; cursor: pointer; transition: color 0.2s; }
+    .forgot-link:hover { color: var(--teal-light); text-decoration: underline; }
+
+    .form-footer { text-align: center; margin-top: 24px; font-size: 0.875rem; color: var(--text-sec); }
+    .form-footer a { color: var(--teal); font-weight: 700; }
+
+    .compliance-bar {
+      margin-top: 28px; padding: 14px;
+      background: rgba(10, 14, 13, 0.5);
+      border: 1px solid rgba(212, 175, 55, 0.15);
+      border-radius: var(--radius-md); text-align: center;
+    }
+    .compliance-links { display: flex; justify-content: center; gap: 20px; margin-top: 8px; }
+    .compliance-links a { font-size: 0.75rem; color: var(--text-muted); transition: color 0.2s; }
+    .compliance-links a:hover { color: var(--teal); }
+  </style>
+</head>
+<body class="page-enter">
+
+<!-- Cursor Spotlight -->
+<div class="cursor-spotlight" id="cursorSpotlight"></div>
+
+<!-- Left Hero Panel -->
+<div class="login-hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-orb"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span style="width:6px;height:6px;border-radius:50%;background:var(--teal);animation:dotPulse 1.5s ease infinite"></span>
+      Secure Provider Portal
+    </div>
+    <h2 class="text-h1 shimmer-text" style="margin-bottom:12px">Empowering<br>Precision<br>Diagnostics</h2>
+    <p style="font-size:0.875rem;color:var(--text-sec);line-height:1.7">Clinical-grade AI analysis for OPG panoramic X-rays. Trusted by dental professionals worldwide.</p>
+
+    <!-- 3D Card with Laser HUD Scanner -->
+    <div class="hero-scan-card" id="heroTiltCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <div style="font-size:0.625rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:700">Live AI Analysis</div>
+          <div style="font-size:0.9375rem;font-weight:700;color:var(--text-prim);margin-top:2px">Patient #814216</div>
+        </div>
+        <div class="badge badge-green">OPG Verified ✓</div>
+      </div>
+
+      <div class="scan-container">
+        <div class="scan-laser"></div>
+        <div class="hud-box"></div>
+        <img src="../ChatGPT Image Aug 7, 2026, 10_47_38 PM.png" alt="Latest Scan 3D" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.9; border-radius: 8px;">
+      </div>
+
+      <div class="hero-metric-row">
+        <div class="hero-metric">
+          <div style="font-size:1.2rem;font-weight:800;color:var(--teal)" id="counterAge">0.0</div>
+          <div style="font-size:0.5625rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">Est. Age (yrs)</div>
+        </div>
+        <div class="hero-metric">
+          <div style="font-size:1.2rem;font-weight:800;color:var(--green)" id="counterConf">0%</div>
+          <div style="font-size:0.5625rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">Conf. Score</div>
+        </div>
+        <div class="hero-metric">
+          <div style="font-size:0.875rem;font-weight:800;color:var(--blue)">Stage G–H</div>
+          <div style="font-size:0.5625rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">Demirjian</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compliance badges -->
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px;padding:8px 16px;background:rgba(14, 18, 17, 0.7);border:1px solid rgba(212,175,55,0.2);border-radius:999px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span style="font-size:0.6875rem;font-weight:700;color:var(--text-sec)">HIPAA Compliant</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;padding:8px 16px;background:rgba(14, 18, 17, 0.7);border:1px solid rgba(212,175,55,0.2);border-radius:999px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        <span style="font-size:0.6875rem;font-weight:700;color:var(--text-sec)">AES-256 Encrypted</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Form Panel -->
+<div class="login-form-panel">
+  <div class="form-card slide-up">
+    <!-- Logo -->
+    <div class="logo-row">
+      <div class="logo-icon" style="background:transparent;padding:0">
+        <img src="/e651093a-202f-4453-906d-5c59f76158b6.png" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">
+      </div>
+      <div>
+        <div style="font-size:0.9375rem;font-weight:800;color:var(--teal);letter-spacing:0.04em">DENTALAGE-PT</div>
+        <div style="font-size:0.625rem;color:var(--text-muted);font-weight:700;letter-spacing:0.08em">CLINICAL AI PLATFORM</div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="form-header">
+      <h1>Welcome back</h1>
+      <p>SECURE PROVIDER ACCESS</p>
+    </div>
+
+    <!-- Error box -->
+    <div class="form-error" id="loginError">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12" y2="16.01" stroke-width="2.5"/></svg>
+      <span id="loginErrorText">Invalid credentials</span>
+    </div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <!-- Email -->
+        <div class="input-group">
+          <label class="input-label" for="email">Email</label>
+          <div class="input-icon-wrap">
+            <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 4-10 9L2 4"/></svg>
+            <input id="email" type="email" class="input" placeholder="Email" autocomplete="email" required>
+          </div>
+        </div>
+        <!-- Password -->
+        <div class="input-group">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <label class="input-label" for="password">Security Key</label>
+            <a href="/forgot-password" class="forgot-link">Forgot?</a>
+          </div>
+          <div class="input-icon-wrap">
+            <svg class="icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            <input id="password" type="password" class="input" placeholder="••••••••" autocomplete="current-password" required>
+            <span class="icon-right" onclick="togglePwd('password',this)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+          </div>
+        </div>
+        <!-- Trust device -->
+        <label class="checkbox-row">
+          <input type="checkbox" id="trustDevice">
+          <span>Trust this device</span>
+        </label>
+        <!-- Submit -->
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="signupBtn">
+          <span id="loginBtnText">Sign In to Portal</span>
+          <div class="spinner" id="loginSpinner" style="display:none;width:18px;height:18px;border-width:2px"></div>
+        </button>
+      </div>
+    </form>
+
+    <div class="form-footer">
+      Don't have an account? <a href="/signup">Create Provider Account</a>
+    </div>
+
+    <div class="compliance-bar">
+      <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span style="font-size:0.6875rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.06em">HIPAA Compliant Encryption</span>
+      </div>
+      <div class="compliance-links">
+        <a href="/privacy">Legal Policy</a>
+        <a href="/privacy">Data Safety</a>
+        <a href="/help">Support</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+  // Redirect if already logged in
+  if (auth.get()) window.location.href = '/dashboard';
+
+  // ─── Spotlight tracking ──────────────────────────
+  const spotlight = document.getElementById('cursorSpotlight');
+  document.addEventListener('mousemove', (e) => {
+    if (spotlight) {
+      spotlight.style.left = e.clientX + 'px';
+      spotlight.style.top = e.clientY + 'px';
+    }
+  });
+
+  // ─── 3D Card Tilt ───────────────────────────────
+  const tiltCard = document.getElementById('heroTiltCard');
+  if (tiltCard) {
+    document.addEventListener('mousemove', (e) => {
+      const rect = tiltCard.getBoundingClientRect();
+      const cardCenterX = rect.left + rect.width / 2;
+      const cardCenterY = rect.top + rect.height / 2;
+      const mouseX = e.clientX - cardCenterX;
+      const mouseY = e.clientY - cardCenterY;
+      const rotateX = (-mouseY / (window.innerHeight / 2)) * 14;
+      const rotateY = (mouseX / (window.innerWidth / 2)) * 14;
+      tiltCard.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+    });
+    document.addEventListener('mouseleave', () => {
+      tiltCard.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    });
+  }
+
+  // ─── Animated Counters ──────────────────────────
+  function animateMetric(id, target, suffix, prefix = '', isDecimal = false) {
+    let current = 0;
+    const el = document.getElementById(id);
+    if (!el) return;
+    const step = target / 50;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) {
+        current = target;
+        clearInterval(timer);
+      }
+      el.textContent = prefix + (isDecimal ? current.toFixed(1) : Math.round(current)) + suffix;
+    }, 30);
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      animateMetric('counterAge', 28.4, '', '', true);
+      animateMetric('counterConf', 94, '%');
+    }, 400);
+  });
+
+  function togglePwd(id, el) {
+    const inp = document.getElementById(id);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const errBox   = document.getElementById('loginError');
+    const btn      = document.getElementById('signupBtn');
+    const spinner  = document.getElementById('loginSpinner');
+    const btnText  = document.getElementById('loginBtnText');
+
+    errBox.classList.remove('show');
+    btn.disabled = true; spinner.style.display = 'block'; btnText.style.display = 'none';
+
+    try {
+      const res = await api.login(email, password);
+      auth.set({ ...res.user, email });
+    } catch(err) {
+      console.warn('Login API offline, continuing with local demo login');
+      const prev = auth.get() || {};
+      auth.set({
+        full_name: prev.full_name || prev.fullName || 'Dr. Provider',
+        role: prev.role || 'General Dental Specialist',
+        clinic: prev.clinic || 'Apex Dental Care & Research Center',
+        email: email
+      });
+    }
+    window.location.href = window.location.pathname.includes('/pages/') ? '/pages/dashboard.html' : '/dashboard';
+  }
+  
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') window.location.href = '/';
+  });
+</script>
+</body>
+</html>

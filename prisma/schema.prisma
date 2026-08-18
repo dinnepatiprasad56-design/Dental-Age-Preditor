@@ -1,0 +1,98 @@
+// This is your Prisma schema file for DENTALAGE-PT
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── User / Provider Model ──────────────────────────────────
+model User {
+  id           String         @id @default(uuid())
+  fullName     String
+  email        String         @unique
+  mobile       String
+  passwordHash String
+  gender       String?
+  dob          String?
+  city         String?
+  role         String?        // Specialization e.g. General Dentist, Orthodontist, etc.
+  licenseId    String?
+  clinic       String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  patients     Patient[]
+  scans        Scan[]
+  settings     UserSettings?
+}
+
+// ─── Patient Model ──────────────────────────────────────────
+model Patient {
+  id               String   @id @default(uuid())
+  patientCode      String   @unique
+  fullName         String
+  gender           String
+  dob              DateTime?
+  chronologicalAge Float?
+  notes            String?
+  providerId       String
+  provider         User     @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  scans            Scan[]
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+// ─── Scan / Dental Age Analysis Model ────────────────────────
+model Scan {
+  id             String      @id @default(uuid())
+  title          String
+  category       String      @default("ROUTINE") // ROUTINE, CRITICAL, FOLLOW_UP
+  status         String      @default("COMPLETED") // PENDING, COMPLETED, FAILED
+  imageUrl       String?
+  estimatedAge   Float
+  confidence     Float       // e.g. 98.0 (%)
+  demirjianStage String      // e.g. "Stage G", "Stage F"
+  scanQuality    String      @default("Optimal") // Optimal, Good, Fair
+  symmetry       String      @default("High")    // High, Normal, Asymmetric
+  teethCount     Int         @default(32)
+  desc           String?     // Clinical notes / description
+  providerId     String
+  provider       User        @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  patientId      String?
+  patient        Patient?    @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  biomarkers     Biomarker[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+// ─── Biomarker / Tooth Development Stage Model ──────────────
+model Biomarker {
+  id                  String   @id @default(uuid())
+  scanId              String
+  scan                Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  toothNumber         Int      // FDI notation e.g., 38, 47, 75
+  toothName           String   // e.g., "Mandibular Left Second Molar"
+  stage               String   // e.g., "Stage G"
+  rootDevelopmentPct  Float    // e.g., 94.0 (%)
+  calcification       String   @default("Complete")
+  apicalClosure       String   @default("In Progress")
+  notes               String?
+  createdAt           DateTime @default(now())
+}
+
+// ─── User Settings Model ────────────────────────────────────
+model UserSettings {
+  id                 String   @id @default(uuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme              String   @default("dark")
+  apiEndpoint        String   @default("http://localhost:8000")
+  emailNotifications Boolean  @default(true)
+  autoPdfExport      Boolean  @default(false)
+  updatedAt          DateTime @updatedAt
+}
