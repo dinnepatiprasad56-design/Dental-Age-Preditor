@@ -7,6 +7,8 @@
     "test": "node test/run-all.js",
     "test:native": "node --test test/*.test.js",
     "test:load": "node test/loadtest.js",
+    "test:excel": "python scripts/generate_excel_reports.py",
+    "test:reports": "python scripts/generate_excel_reports.py",
     "db:push": "npx prisma db push",
     "db:generate": "npx prisma generate",
     "db:seed": "node prisma/seed.js",
