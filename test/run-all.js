@@ -8,13 +8,13 @@ const path = require('path');
 const { runLoadTestSuite } = require('./loadtest');
 
 const TEST_FILES = [
-  { name: 'Suite 1: Authentication & Security', path: 'test/auth.test.js', expected: 190 },
-  { name: 'Suite 2: Demirjian ML & CV Engine', path: 'test/demirjian-ml.test.js', expected: 190 },
-  { name: 'Suite 3: Prisma DB & Data Models', path: 'test/database.test.js', expected: 195 },
-  { name: 'Suite 4: Express REST API Endpoints', path: 'test/api-endpoints.test.js', expected: 200 },
-  { name: 'Suite 5: Client State & Offline Stores', path: 'test/client-state.test.js', expected: 190 },
-  { name: 'Suite 6: Frontend HTML Templates', path: 'test/pages-validation.test.js', expected: 195 },
-  { name: 'Suite 7: 3D Teeth Engine & Layout', path: 'test/teeth3d-and-layout.test.js', expected: 190 }
+  { name: 'Suite 1: Authentication & Security', path: 'test/auth.test.js', expected: 300 },
+  { name: 'Suite 2: Demirjian ML & CV Engine', path: 'test/demirjian-ml.test.js', expected: 300 },
+  { name: 'Suite 3: Prisma DB & Data Models', path: 'test/database.test.js', expected: 300 },
+  { name: 'Suite 4: Express REST API Endpoints', path: 'test/api-endpoints.test.js', expected: 300 },
+  { name: 'Suite 5: Client State & Offline Stores', path: 'test/client-state.test.js', expected: 300 },
+  { name: 'Suite 6: Frontend HTML Templates', path: 'test/pages-validation.test.js', expected: 300 },
+  { name: 'Suite 7: 3D Teeth Engine & Layout', path: 'test/teeth3d-and-layout.test.js', expected: 300 }
 ];
 
 function runTestFile(suite) {
@@ -63,7 +63,8 @@ async function runAll() {
   console.log('\n');
   console.log('╔═══════════════════════════════════════════════════════════════════════════╗');
   console.log('║               DENTALAGE-PT — MASTER TEST & LOAD SUITE                     ║');
-  console.log('║             Running 300+ Automated Test Cases Across All Files            ║');
+  console.log('║           Running 2,100 Automated Test Cases Across All Files             ║');
+  console.log('║                      (300 Test Cases in Each Suite)                       ║');
   console.log('╚═══════════════════════════════════════════════════════════════════════════╝\n');
 
   const suiteResults = [];
@@ -91,19 +92,19 @@ async function runAll() {
   console.log('\n═════════════════════════════════════════════════════════════════════════');
   console.log('📋 AUTOMATED TEST SUITES SUMMARY TABLE');
   console.log('═════════════════════════════════════════════════════════════════════════');
-  console.log(' Suite Name                                   | Tests  | Status   | Time  ');
+  console.log(' Suite Name                                   | Tests    | Status | Time  ');
   console.log('─────────────────────────────────────────────────────────────────────────');
 
   for (const r of suiteResults) {
     const namePadded = r.suite.padEnd(45, ' ');
-    const countPadded = `${r.passedCount}/${r.expected}`.padEnd(6, ' ');
-    const statusText = r.passed ? '\x1b[32mPASS\x1b[0m   ' : '\x1b[31mFAIL\x1b[0m   ';
+    const countPadded = `${r.passedCount}/${r.expected}`.padEnd(8, ' ');
+    const statusText = r.passed ? '\x1b[32mPASS\x1b[0m  ' : '\x1b[31mFAIL\x1b[0m  ';
     const timeText = `${r.duration.toFixed(0)}ms`.padStart(6, ' ');
     console.log(` ${namePadded} | ${countPadded} | ${statusText} | ${timeText}`);
   }
 
   console.log('─────────────────────────────────────────────────────────────────────────');
-  console.log(` TOTAL TEST CASES EXECUTED: \x1b[1m\x1b[32m${totalPassedTests}\x1b[0m (Requirement: >= 300) | FAILURES: ${totalFailedTests}`);
+  console.log(` TOTAL TEST CASES EXECUTED: \x1b[1m\x1b[32m${totalPassedTests}\x1b[0m / 2,100 (Target: 300 per file) | FAILURES: ${totalFailedTests}`);
   console.log('═════════════════════════════════════════════════════════════════════════\n');
 
   // Now execute the High-Concurrency Load Test Suite
@@ -116,9 +117,9 @@ async function runAll() {
   }
 
   console.log('╔═══════════════════════════════════════════════════════════════════════════╗');
-  if (allSuitesPassed && totalPassedTests >= 300 && loadTestPassed) {
+  if (allSuitesPassed && totalPassedTests >= 2100 && loadTestPassed) {
     console.log('║                   🏆 FINAL VERDICT: ALL TESTS PASSED!                     ║');
-    console.log(`║   ✔ 300/300 Test Cases Passed | ✔ Load Testing 100% SLA Satisfied         ║`);
+    console.log(`║ ✔ 2,100/2,100 Test Cases Passed (300/file) | ✔ Load Test SLA Satisfied   ║`);
     console.log('╚═══════════════════════════════════════════════════════════════════════════╝\n');
     process.exit(0);
   } else {

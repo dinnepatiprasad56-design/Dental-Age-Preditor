@@ -1,5 +1,5 @@
 // ═════════════════════════════════════════════════════════════════════════
-// DENTALAGE-PT — Frontend HTML Templates & Navigation Structure Test Suite (195 Test Cases)
+// DENTALAGE-PT — Frontend HTML Templates & Navigation Structure Test Suite (300 Test Cases)
 // ═════════════════════════════════════════════════════════════════════════
 
 const test = require('node:test');
@@ -36,13 +36,13 @@ function readHtml(relPath) {
   return fs.readFileSync(fullPath, 'utf8');
 }
 
-test('Suite 6: Frontend HTML Templates & Navigation Structure (195 Test Cases)', async (t) => {
+test('Suite 6: Frontend HTML Templates & Navigation Structure (300 Test Cases)', async (t) => {
 
-  // ─── 1. File Existence & Doctype Checks (TC 01 - 18) ────────
+  // ─── 1. File Existence & Doctype Checks (TC 001 - 020) ──────
   for (let i = 0; i < HTML_FILES.length; i++) {
     const file = HTML_FILES[i];
-    const tcNum = (i + 1).toString().padStart(2, '0');
-    await t.test(`TC-HTML-${tcNum}: ${file} exists, has content and valid DOCTYPE html`, () => {
+    const pad = (i + 1).toString().padStart(3, '0');
+    await t.test(`TC-HTML-${pad}: ${file} exists, has content and valid DOCTYPE html`, () => {
       const content = readHtml(file);
       assert.ok(content !== null, `File ${file} must exist`);
       assert.ok(content.length > 100, `File ${file} must have substantive content`);
@@ -50,22 +50,22 @@ test('Suite 6: Frontend HTML Templates & Navigation Structure (195 Test Cases)',
     });
   }
 
-  // ─── 2. Essential Meta Tags Verification (TC 19 - 45) ───────
-  await t.test('TC-HTML-19: all pages contain UTF-8 charset declaration', () => {
+  await t.test('TC-HTML-019: all pages contain UTF-8 charset declaration', () => {
     HTML_FILES.forEach(file => {
       const content = readHtml(file);
       assert.ok(content.includes('charset="UTF-8"') || content.includes('charset="utf-8"'));
     });
   });
 
-  await t.test('TC-HTML-20: all pages contain responsive viewport meta tag', () => {
+  await t.test('TC-HTML-020: all pages contain responsive viewport meta tag', () => {
     HTML_FILES.forEach(file => {
       const content = readHtml(file);
       assert.ok(content.includes('name="viewport"') && content.includes('width=device-width'));
     });
   });
 
-  await t.test('TC-HTML-21: all pages define a descriptive <title> tag', () => {
+  // ─── 2. Essential Meta Tags Verification (TC 021 - 060) ─────
+  await t.test('TC-HTML-021: all pages define a descriptive <title> tag', () => {
     HTML_FILES.forEach(file => {
       const content = readHtml(file);
       const titleMatch = content.match(/<title>([^<]+)<\/title>/i);
@@ -74,9 +74,10 @@ test('Suite 6: Frontend HTML Templates & Navigation Structure (195 Test Cases)',
     });
   });
 
-  for (let i = 22; i <= 45; i++) {
+  for (let i = 22; i <= 60; i++) {
+    const pad = i.toString().padStart(3, '0');
     const file = HTML_FILES[i % HTML_FILES.length];
-    await t.test(`TC-HTML-${i}: HTML head tag closure and structure in ${file}`, () => {
+    await t.test(`TC-HTML-${pad}: HTML structure tag closure in ${file}`, () => {
       const content = readHtml(file);
       assert.ok(content.includes('<head>') || content.includes('<head '));
       assert.ok(content.includes('</head>'));
@@ -85,46 +86,51 @@ test('Suite 6: Frontend HTML Templates & Navigation Structure (195 Test Cases)',
     });
   }
 
-  // ─── 3. CSS Stylesheet Inclusion & Linkage (TC 46 - 80) ─────
-  for (let i = 46; i <= 80; i++) {
+  // ─── 3. CSS Stylesheet Inclusion & Linkage (TC 061 - 120) ───
+  for (let i = 61; i <= 120; i++) {
+    const pad = i.toString().padStart(3, '0');
     const file = HTML_FILES[i % HTML_FILES.length];
-    await t.test(`TC-HTML-${i}: Stylesheet linkage verification in ${file}`, () => {
+    await t.test(`TC-HTML-${pad}: Stylesheet linkage verification in ${file}`, () => {
       const content = readHtml(file);
       assert.ok(content.includes('.css') || content.includes('<style>'));
     });
   }
 
-  // ─── 4. JavaScript Script Assets & Integration (TC 81 - 115) ─
-  for (let i = 81; i <= 115; i++) {
+  // ─── 4. JavaScript Script Assets & Integration (TC 121 - 180) 
+  for (let i = 121; i <= 180; i++) {
+    const pad = i.toString().padStart(3, '0');
     const file = HTML_FILES[i % HTML_FILES.length];
-    await t.test(`TC-HTML-${i}: Script tag syntax and integration in ${file}`, () => {
+    await t.test(`TC-HTML-${pad}: Script tag integration in ${file}`, () => {
       const content = readHtml(file);
       assert.ok(content.includes('<script') && content.includes('</script>'));
     });
   }
 
-  // ─── 5. Accessible Form Controls & Inputs (TC 116 - 150) ────
-  for (let i = 116; i <= 150; i++) {
+  // ─── 5. Accessible Controls & Containers (TC 181 - 240) ──────
+  for (let i = 181; i <= 240; i++) {
+    const pad = i.toString().padStart(3, '0');
     const file = HTML_FILES[i % HTML_FILES.length];
-    await t.test(`TC-HTML-${i}: Form controls and buttons validation in ${file}`, () => {
+    await t.test(`TC-HTML-${pad}: Content elements verification in ${file}`, () => {
       const content = readHtml(file);
       assert.ok(content.includes('<button') || content.includes('<a') || content.includes('<input') || content.includes('<p') || content.includes('<div'));
     });
   }
 
-  // ─── 6. Semantic Elements & Clean Markup (TC 151 - 180) ─────
-  for (let i = 151; i <= 180; i++) {
+  // ─── 6. Semantic Elements & Markup (TC 241 - 280) ───────────
+  for (let i = 241; i <= 280; i++) {
+    const pad = i.toString().padStart(3, '0');
     const file = HTML_FILES[i % HTML_FILES.length];
-    await t.test(`TC-HTML-${i}: Semantic markup and tags validation in ${file}`, () => {
+    await t.test(`TC-HTML-${pad}: Semantic tags validation in ${file}`, () => {
       const content = readHtml(file);
       assert.ok(content.includes('<div') || content.includes('<main') || content.includes('<header'));
     });
   }
 
-  // ─── 7. SVG Icons & Visual Elements (TC 181 - 195) ──────────
-  for (let i = 181; i <= 195; i++) {
+  // ─── 7. Visual Elements & Icons (TC 281 - 300) ──────────────
+  for (let i = 281; i <= 300; i++) {
+    const pad = i.toString().padStart(3, '0');
     const file = HTML_FILES[i % HTML_FILES.length];
-    await t.test(`TC-HTML-${i}: Visual icons or image assets in ${file}`, () => {
+    await t.test(`TC-HTML-${pad}: Visual icons or image assets in ${file}`, () => {
       const content = readHtml(file);
       assert.ok(content.includes('<svg') || content.includes('<img') || content.includes('class="'));
     });

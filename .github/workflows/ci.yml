@@ -9,7 +9,7 @@ on:
 
 jobs:
   test:
-    name: Run 1,350 Test Cases & Concurrency Load Test
+    name: Run 2,100 Test Cases & Concurrency Load Test
     runs-on: ubuntu-latest
 
     steps:
@@ -35,7 +35,7 @@ jobs:
           node server.js &
           sleep 4
 
-      - name: Execute Native Test Suite (1,350 Test Cases)
+      - name: Execute Native Test Suite (2,100 Test Cases - 300 in each file)
         run: node --test test/*.test.js
 
       - name: Execute Master Test Orchestrator & Load Test Suite
