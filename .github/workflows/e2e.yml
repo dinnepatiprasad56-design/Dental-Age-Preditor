@@ -1,0 +1,77 @@
+name: DentalAge E2E Test Suite & Excel Reports Artifacts
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  e2e_excel_reports:
+    name: "📊 Scale E2E suites to 300 test cases & Generate Excel Reports"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python Dependencies for Excel Generation
+        run: pip install openpyxl
+
+      - name: Install Node Dependencies
+        run: npm ci || npm install
+
+      - name: Setup Prisma Database & Seed
+        run: |
+          npx prisma generate
+          npx prisma db push
+
+      - name: Start DentalAge Express Server
+        run: |
+          node server.js &
+          sleep 4
+
+      - name: Execute Full Automated Test Suite (2,100 Tests)
+        run: node --test test/*.test.js
+
+      - name: Run Master Test Orchestrator & Load Tests
+        run: node test/run-all.js
+
+      - name: Generate All 300-Test-Case Excel Reports
+        run: python scripts/generate_excel_reports.py
+
+      - name: Upload Master Excel E2E Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-e2e-report
+          path: reports/master-e2e-report.xlsx
+
+      - name: Upload Selenium 300 Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-300-report
+          path: reports/selenium-300-report.xlsx
+
+      - name: Upload Appium 300 Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: appium-300-report
+          path: reports/appium-300-report.xlsx
+
+      - name: Upload All Excel Reports Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-300-excel-reports
+          path: reports/*.xlsx

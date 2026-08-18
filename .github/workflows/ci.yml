@@ -40,3 +40,19 @@ jobs:
 
       - name: Execute Master Test Orchestrator & Load Test Suite
         run: node test/run-all.js
+
+      - name: Setup Python for Excel Reporting
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install openpyxl & Generate 300-Test Excel Reports
+        run: |
+          pip install openpyxl
+          python scripts/generate_excel_reports.py
+
+      - name: Upload Excel Test Reports Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dentalage-300-testcase-excel-reports
+          path: reports/*.xlsx
